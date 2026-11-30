@@ -1,0 +1,10 @@
+---
+title: Call status, usage billing and SIP caller fixes
+---
+
+{/* versions: api=0.1.412 app=0.1.130 voice=0.0.141 */}
+
+- **Calls**: fixed a bug where a call transferred to a teammate could show as ended in the dashboard and transcript stream while the caller and teammate were still talking.
+- **Calls**: a call where your agent failed before it even connected now shows as Failed instead of Completed, and isn't billed as a conversation — unless the caller actually heard something, in which case it's billed as before.
+- **Billing**: conversation AI costs are now billed from your agent's full usage during the call, including usage from function calls and handoffs that could go uncounted before. See [Cost breakdown](/account/cost-breakdown).
+- **Telephony**: inbound calls through a SIP trunk now store the caller's number in one consistent format, so the same caller matches one contact and one Do Not Call entry instead of several. See [Bring your own SIP trunk](/telephony/bring-your-own-sip-trunk).
