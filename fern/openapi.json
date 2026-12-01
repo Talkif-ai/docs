@@ -2062,7 +2062,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`",
+            "description": "`forbidden`, `api_key_insufficient_scope` — an API key also needs `flows:write`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2370,7 +2370,7 @@
             }
           },
           "409": {
-            "description": "`conflict` — the call has ended or was canceled",
+            "description": "`conflict` — the call has ended or was canceled, or its offer was already submitted",
             "content": {
               "application/json": {
                 "schema": {
@@ -10905,11 +10905,11 @@
         "operationId": "create_call",
         "responses": {
           "201": {
-            "description": "Call created and bot assigned",
+            "description": "Call created and agent assigned",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateWebRTCCallResponse"
+                  "$ref": "#/components/schemas/PublicCreateCallResponse"
                 }
               }
             }
@@ -11368,7 +11368,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WebRTCOfferResponse"
+                  "$ref": "#/components/schemas/PublicOfferResponse"
                 }
               }
             }
@@ -14558,7 +14558,7 @@
           "Calls"
         ],
         "summary": "Stream realtime call events (WebSocket)",
-        "description": "Opens a WebSocket that streams live call events for the account. Send a\nstandard WebSocket upgrade request (`Connection: Upgrade`,\n`Upgrade: websocket`) with your API key in the `Authorization` header; the\nserver answers `101 Switching Protocols`. OpenAPI cannot describe the\nmessages exchanged after the upgrade, so they are listed here.\n\n**Client → server** (JSON text frames, `type` field):\n- `{\"type\":\"subscribe\",\"call_id\":\"<uuid>\",\"replay\":true}` follows one call;\n  `replay` first sends the call's earlier events. Omit `call_id` to follow\n  every call in the account.\n- `{\"type\":\"unsubscribe\",\"call_id\":\"<uuid>\"}` stops following a call (or the\n  account-wide stream when `call_id` is omitted).\n- `{\"type\":\"ping\"}`: the server answers `pong`.\n\n**Server → client**: every frame is an envelope\n`{\"v\":1,\"type\":\"<event>\",\"call_id\":\"<uuid>\",\"seq\":42,\"ts\":1767225600000,\"data\":{...}}`.\n`seq` increases by one per frame on a connection, so a gap means frames were\ndropped. Per-call event types: `status`, `error`, `transcript`, `interim`,\n`tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,\n`voicemail`. Account-wide event types: `call.created`, `call.status`,\n`call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames\nmay be dropped. Events of one call can arrive out of order across types;\ndo not rely on cross-type ordering.\n\nThe server pings every 25 seconds and closes an idle connection after 5\nminutes without any inbound frame.",
+        "description": "Opens a WebSocket that streams live call events for the account. Send a\nstandard WebSocket upgrade request (`Connection: Upgrade`,\n`Upgrade: websocket`) with your API key in the `Authorization` header; the\nserver answers `101 Switching Protocols`. OpenAPI cannot describe the\nmessages exchanged after the upgrade, so they are listed here.\n\n**Client → server** (JSON text frames, `type` field):\n- `{\"type\":\"subscribe\",\"call_id\":\"<uuid>\",\"replay\":true}` follows one call;\n  `replay` first sends the call's earlier events, once per call on a\n  connection (a repeated request subscribes without them). Omit `call_id`\n  to follow every call in the account.\n- `{\"type\":\"unsubscribe\",\"call_id\":\"<uuid>\"}` stops following a call (or the\n  account-wide stream when `call_id` is omitted).\n- `{\"type\":\"ping\"}`: the server answers `pong`.\n\n**Server → client**: every frame is an envelope\n`{\"v\":1,\"type\":\"<event>\",\"call_id\":\"<uuid>\",\"seq\":42,\"ts\":1767225600000,\"data\":{...}}`.\n`seq` increases by one per frame on a connection, so a gap means frames were\ndropped. Per-call event types: `status`, `error`, `transcript`, `interim`,\n`tts`, `tts_word`, `speech`, `turn`, `node_transition`, `recording`,\n`voicemail`. Account-wide event types: `call.created`, `call.status`,\n`call.ended`. Under backpressure only `interim`, `tts` and `tts_word` frames\nmay be dropped. Events of one call can arrive out of order across types;\ndo not rely on cross-type ordering.\n\nThe server pings every 25 seconds and closes an idle connection after 5\nminutes without any inbound frame.",
         "operationId": "stream_call_events",
         "responses": {
           "101": {
@@ -14804,6 +14804,13 @@
             ],
             "description": "This agent's own instructions — THE canonical task field.\n\nIn force only while the flow sits on this agent. Static and dynamic\ncontent share this one field: text containing `{{handlebars}}` is\nresolved at call time, plain text passes through. There is no prompt\nnode, no edge, and no template indirection.\n\n`taskMessage` is accepted as a deprecated alias on input and stored as\n`agentPrompt`.",
             "example": "Remind the customer about their upcoming appointment."
+          },
+          "collect": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectField"
+            },
+            "description": "Structured data fields to fill in (max 20)."
           },
           "functions": {
             "type": "array",
@@ -15928,6 +15935,19 @@
             "format": "uuid",
             "description": "Campaign ID if the call is part of a bulk campaign"
           },
+          "collectedData": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Structured data the AI filled in, by key (latest value each).",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CollectedValue"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
           "contact": {
             "oneOf": [
               {
@@ -15944,7 +15964,7 @@
               "string",
               "null"
             ],
-            "description": "Total cost in USD (string for decimal precision)",
+            "description": "Total cost in USD of everything billed for this call (string for\ndecimal precision): the conversation itself (phone line, speech,\nlanguage model, platform) and what is billed for the call on its own,\nsuch as voicemail detection, in-call AI decisions, transfer legs, call\nanalysis, the post-transfer transcript and recording storage. A charge\nbilled later (recording storage, billed when the recording is deleted\nor expires) is added when it is billed.",
             "example": "0.053200"
           },
           "costBreakdown": {
@@ -16587,7 +16607,7 @@
               "string",
               "null"
             ],
-            "description": "Total call cost in USD (string for decimal precision)",
+            "description": "Total cost in USD of everything billed for this call (string for\ndecimal precision): the conversation itself (phone line, speech,\nlanguage model, platform) and what is billed for the call on its own,\nsuch as voicemail detection, in-call AI decisions, transfer legs, call\nanalysis, the post-transfer transcript and recording storage. A charge\nbilled later (recording storage, billed when the recording is deleted\nor expires) is added when it is billed.",
             "example": "0.053200"
           },
           "createdAt": {
@@ -18698,6 +18718,87 @@
           }
         }
       },
+      "CollectField": {
+        "type": "object",
+        "description": "A structured data field.",
+        "required": [
+          "name",
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "What to ask for."
+          },
+          "example": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For custom: an example."
+          },
+          "name": {
+            "type": "string",
+            "description": "Key: a-z, 0-9, _."
+          },
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For custom: RE2 pattern."
+          },
+          "spelled": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Spelled out by the caller."
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "text, phone, email, address, date, number or custom."
+          }
+        }
+      },
+      "CollectedValue": {
+        "type": "object",
+        "description": "A structured data value.",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "collectedAt": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Unix seconds."
+          },
+          "nodeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Agent that took it."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value (phone in E.164, email lower-case)."
+          },
+          "verified": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "true: passed its check; false: kept as said; null: free text."
+          }
+        }
+      },
       "ConnectFlowRequest": {
         "type": "object",
         "description": "Request to connect a flow to a phone number",
@@ -19271,7 +19372,7 @@
           },
           "totalCostUsd": {
             "type": "string",
-            "description": "Total call cost in USD (string for decimal precision)",
+            "description": "Total of the services in this breakdown, in USD (string for decimal\nprecision): the conversation itself. The call's `cost` also includes\nwhat is billed for the call on its own (voicemail detection, AI\ndecisions, transfer legs, analysis, recording storage).",
             "example": "0.053200"
           }
         }
@@ -20107,7 +20208,7 @@
             "items": {
               "$ref": "#/components/schemas/IceServerEntry"
             },
-            "description": "ICE servers (STUN + TURN) for this call, with credentials valid for the\ncall's maximum duration. Only on calls created with a publishable key:\nthe same servers the public ICE servers endpoint returns for the call.\nAbsent when they could not be issued; fetch them from that endpoint.",
+            "description": "Not set on this endpoint: fetch the call's ICE servers from the ICE\nservers endpoint.",
             "example": [
               {
                 "urls": "stun:stun.cloudflare.com:3478"
@@ -20481,6 +20582,7 @@
         "enum": [
           "invalid_credentials",
           "email_already_exists",
+          "email_alias_exists",
           "phone_already_exists",
           "contact_phone_already_exists",
           "account_suspended",
@@ -20541,6 +20643,7 @@
           "admin_edge_not_staff",
           "admin_staff_token_refused",
           "admin_cross_site_refused",
+          "session_secret_required",
           "already_answered",
           "expired",
           "conflict",
@@ -20597,6 +20700,7 @@
           "flow_version_conflict",
           "flow_function_name_exists",
           "flow_function_not_found",
+          "mcp_server_unavailable",
           "flow_generation_failed",
           "payment_method_card_only",
           "apple_transaction_invalid",
@@ -22821,7 +22925,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "Campaign contact ID for per-contact status tracking"
+            "description": "Ignored: only the platform links a call to a campaign contact."
           },
           "campaignId": {
             "type": [
@@ -22829,7 +22933,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "Campaign ID if this call is part of a bulk campaign"
+            "description": "Ignored: only the platform links a call to a campaign."
           },
           "contactId": {
             "type": [
@@ -22878,7 +22982,7 @@
               },
               {
                 "$ref": "#/components/schemas/CallSource",
-                "description": "Call source origin, defaults to \"direct\" if omitted"
+                "description": "Ignored: calls made through this endpoint are always `direct`. Campaign\nand schedule calls are created by the platform."
               }
             ]
           },
@@ -24534,6 +24638,51 @@
           }
         }
       },
+      "PublicCreateCallResponse": {
+        "type": "object",
+        "description": "A call started from a public session, with what the browser needs to\nconnect it.",
+        "required": [
+          "callId",
+          "flowId",
+          "status"
+        ],
+        "properties": {
+          "callId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique call identifier",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "flowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Flow ID used for the AI conversation",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "iceServers": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IceServerEntry"
+            },
+            "description": "ICE servers (STUN + TURN) for this call, with credentials valid for the\ncall's maximum duration: the same servers the public ICE servers\nendpoint returns for the call. Absent when they could not be issued;\nfetch them from that endpoint."
+          },
+          "offerDeadlineAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The agent waits for your SDP offer until this time (RFC 3339), then\nreleases itself and the call can no longer start. Send the offer well\nbefore it: connecting still takes a few seconds after the offer.\nAbsent when the agent did not report its window.",
+            "example": "2026-01-15T10:30:00Z"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CallStatus",
+            "description": "Current call status"
+          }
+        }
+      },
       "PublicLaunchOffer": {
         "type": "object",
         "description": "Launch offer: calls without the platform fee for a while",
@@ -24604,6 +24753,26 @@
             "format": "int64",
             "description": "Phone numbers on the account",
             "example": 15
+          }
+        }
+      },
+      "PublicOfferResponse": {
+        "type": "object",
+        "description": "The agent's SDP answer to a public session's offer.",
+        "required": [
+          "sdp",
+          "sdpType"
+        ],
+        "properties": {
+          "sdp": {
+            "type": "string",
+            "description": "WebRTC SDP answer string",
+            "example": "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
+          },
+          "sdpType": {
+            "type": "string",
+            "description": "SDP type (always \"answer\")",
+            "example": "answer"
           }
         }
       },
@@ -25260,6 +25429,14 @@
           "model"
         ],
         "properties": {
+          "agentText": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Send the agent's spoken replies to the speech-to-text model, so it\nrecognizes names and numbers the agent said when the caller repeats\nthem. Soniox `stt-rt-v6` and later only. Billed as a per-minute add-on\nto the STT rate: `pricing.agentTextPerMinuteMicrocents` on the model in\n`GET /api/v1/models/stt`. Off when absent.",
+            "example": true
+          },
           "keywords": {
             "type": [
               "array",
@@ -25891,9 +26068,15 @@
           "diarization",
           "telephony",
           "noiseHandling",
-          "multilingual"
+          "multilingual",
+          "agentText"
         ],
         "properties": {
+          "agentText": {
+            "type": "boolean",
+            "description": "Can take the agent's spoken replies as text (`agentText` on the flow's\nSTT service), so it recognizes names and numbers the agent said",
+            "example": false
+          },
           "diarization": {
             "type": "boolean",
             "description": "Supports speaker diarization",
@@ -25992,6 +26175,23 @@
           "ratePerMinuteDisplay"
         ],
         "properties": {
+          "agentTextPerMinuteDisplay": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Human-readable agent text add-on (e.g., \"$0.0007\")",
+            "example": "$0.0007"
+          },
+          "agentTextPerMinuteMicrocents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Per-minute add-on when the flow turns on agent text, in microcents",
+            "example": 700
+          },
           "ratePerMinuteDisplay": {
             "type": "string",
             "description": "Human-readable rate (e.g., \"$0.0077\")",

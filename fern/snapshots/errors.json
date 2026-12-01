@@ -17,6 +17,14 @@
       "description": "An account with this email address already exists. Try logging in instead, or use a different email to register."
     },
     {
+      "code": "email_alias_exists",
+      "status": 409,
+      "title": "Email Alias Exists",
+      "category": "conflict",
+      "categoryTitle": "Conflicts",
+      "description": "An account already uses another spelling of this email address. Sign in with that address, or contact support."
+    },
+    {
       "code": "phone_already_exists",
       "status": 409,
       "title": "Phone Already Exists",
@@ -497,6 +505,14 @@
       "description": "Changes to the Talkif staff tools are accepted only from the staff app itself. Make the change there."
     },
     {
+      "code": "session_secret_required",
+      "status": 401,
+      "title": "Session Secret Required",
+      "category": "connectors",
+      "categoryTitle": "Connectors",
+      "description": "This session was registered with a session secret. Send it in the X-Talkif-Session-Secret header with every request for the session, or register again to get a new one."
+    },
+    {
       "code": "already_answered",
       "status": 409,
       "title": "Already Answered",
@@ -943,6 +959,14 @@
       "category": "flows",
       "categoryTitle": "Flows",
       "description": "No flow function was found with this ID. Verify the function ID or list functions to find the correct one."
+    },
+    {
+      "code": "mcp_server_unavailable",
+      "status": 422,
+      "title": "MCP Server Unavailable",
+      "category": "flows",
+      "categoryTitle": "Flows",
+      "description": "Talkif could not list the tools of this MCP server: it could not be reached, did not answer in time, refused the credentials, or speaks a protocol Talkif does not support. The detail says which; check the URL and headers."
     },
     {
       "code": "flow_generation_failed",

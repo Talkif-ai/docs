@@ -104,6 +104,7 @@
 | `cannot_delete_has_dependencies` | 409 | **Cannot Delete Has Dependencies** — This resource has dependent resources that must be removed first. Check which resources reference it before deleting. |
 | `conflict` | 409 | **Conflict** — The request conflicts with the current state of the resource. Fetch the latest state and retry. |
 | `contact_phone_already_exists` | 409 | **Contact Phone Already Exists** — A contact with this phone number already exists on this account. Open the existing contact instead, or use a different number. |
+| `email_alias_exists` | 409 | **Email Alias Exists** — An account already uses another spelling of this email address. Sign in with that address, or contact support. |
 | `email_already_exists` | 409 | **Email Already Exists** — An account with this email address already exists. Try logging in instead, or use a different email to register. |
 | `login_pending_deletion` | 409 | **Login Pending Deletion** — Your login is scheduled for deletion. You can still sign in and cancel it; until then you cannot add sign-in methods, workspaces or organizations. `meta.scheduledDeletionAt` says when it runs. |
 | `owns_organization_with_members` | 409 | **Owns Organization With Members** — You own an organization that other people are members of. Transfer ownership or delete the organization before deleting your login. `meta.organizations` lists them. |
@@ -114,6 +115,7 @@
 
 | Code | Status | Description |
 | --- | --- | --- |
+| `session_secret_required` | 401 | **Session Secret Required** — This session was registered with a session secret. Send it in the X-Talkif-Session-Secret header with every request for the session, or register again to get a new one. |
 | `already_answered` | 409 | **Already Answered** — This question or task was already answered. Only the first answer counts; nothing more to send. |
 | `expired` | 410 | **Expired** — This question or task can no longer be answered: its lifetime is over and the sender was told it got no answer. |
 
@@ -128,6 +130,7 @@
 | `flow_function_name_exists` | 409 | **Flow Function Name Already Exists** — A flow function with this name already exists in your account. Choose a different name. |
 | `flow_name_already_exists` | 409 | **Flow Name Already Exists** — A flow with this name already exists in your account. Choose a different name. |
 | `flow_version_conflict` | 409 | **Flow Version Conflict** — The flow has been modified since you last loaded it. Fetch the latest version and try again. |
+| `mcp_server_unavailable` | 422 | **MCP Server Unavailable** — Talkif could not list the tools of this MCP server: it could not be reached, did not answer in time, refused the credentials, or speaks a protocol Talkif does not support. The detail says which; check the URL and headers. |
 | `flow_generation_failed` | 502 | **Flow Generation Failed** — The AI could not produce a valid flow from this description. Rephrase the request with a clearer goal, or build the flow manually in the editor. |
 
 ## Integrations
