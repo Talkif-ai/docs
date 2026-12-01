@@ -1171,7 +1171,7 @@
           "Calls"
         ],
         "summary": "Initiate a call",
-        "description": "POST /api/v1/calls\n\nSECURITY: Verifies account access, phone ownership, provider ownership, flow ownership\n\nReturns:\n- 201 Created: Call initiated immediately (capacity available)\n- 202 Accepted: Call queued for later processing (at capacity/rate limited)",
+        "description": "POST /api/v1/calls\n\nSECURITY: Verifies account access, phone ownership, provider ownership, flow ownership\n\nReturns:\n- 201 Created: Call initiated immediately (capacity available)\n- 202 Accepted: Call queued for later processing (system busy)",
         "operationId": "make_call",
         "requestBody": {
           "content": {
@@ -1215,7 +1215,7 @@
             }
           },
           "402": {
-            "description": "`insufficient_balance`",
+            "description": "`insufficient_balance`: the balance left after calls still running or not billed yet does not cover a few minutes of this call",
             "content": {
               "application/json": {
                 "schema": {
@@ -1245,7 +1245,7 @@
             }
           },
           "422": {
-            "description": "`concurrent_call_limit_exceeded`, `daily_call_limit_exceeded`, `contact_on_dnc_list`",
+            "description": "`concurrent_call_limit_exceeded`, `daily_call_limit_exceeded`, `contact_on_dnc_list`, `destination_not_allowed`, `destination_country_not_allowed`, `spend_cap_reached`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1255,7 +1255,228 @@
             }
           },
           "429": {
-            "description": "`queue_full`",
+            "description": "`rate_limit_exceeded`, `queue_full`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error — contact support with the requestId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/calls/actions": {
+      "get": {
+        "tags": [
+          "Calls"
+        ],
+        "summary": "List call actions",
+        "description": "What people still have to do after the account's calls, most important\nfirst, then newest first. Lists open actions unless `status` says otherwise.",
+        "operationId": "list_call_actions",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Which actions to list (default: open)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ActionStatus"
+            }
+          },
+          {
+            "name": "importance",
+            "in": "query",
+            "description": "Only actions of this importance",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ActionImportance"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return (default: 20, max: 100)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of items to skip (default: 0)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of actions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallActionListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required — token is missing, expired, or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded — retry after the delay in the response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error — contact support with the requestId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/calls/actions/{actionId}": {
+      "patch": {
+        "tags": [
+          "Calls"
+        ],
+        "summary": "Update a call action",
+        "description": "Marks an action done or dismissed, or reopens it.",
+        "operationId": "update_call_action",
+        "parameters": [
+          {
+            "name": "actionId",
+            "in": "path",
+            "description": "Action ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCallActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The updated action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallAction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation_failed`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required — token is missing, expired, or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`resource_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded — retry after the delay in the response",
             "content": {
               "application/json": {
                 "schema": {
@@ -1720,7 +1941,7 @@
           "Calls"
         ],
         "summary": "Get ICE servers for WebRTC",
-        "description": "Returns STUN/TURN servers with short-lived credentials. Fetch them before\ncreating the peer connection, then pass the same list in the offer request\nso both ends use the same servers.",
+        "description": "Returns STUN/TURN servers with short-lived credentials issued for this\nrequest. Fetch them before creating the peer connection and fetch new ones\nfor each call; they stop working after `ttl` seconds.",
         "operationId": "get_webrtc_ice_servers",
         "responses": {
           "200": {
@@ -1754,7 +1975,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded — retry after the delay in the response",
+            "description": "`rate_limit_exceeded`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2179,7 +2400,7 @@
             }
           },
           "503": {
-            "description": "`service_unavailable`",
+            "description": "`service_unavailable` — the agent or the audio connection could not be set up; the call is ended, start a new one",
             "content": {
               "application/json": {
                 "schema": {
@@ -2291,7 +2512,7 @@
           "Calls"
         ],
         "summary": "Analyze call",
-        "description": "POST /api/v1/calls/:callId/analyze\n\nGenerates AI-powered insights from the call transcript:\n- Summary (2-3 sentences)\n- Sentiment analysis (positive/neutral/negative + confidence)\n- Detected intents\n- Key topics discussed\n- Action items\n- Call outcome\n\nThis endpoint is always available regardless of account auto-analysis settings.\nCan be used to:\n- Analyze calls that weren't auto-analyzed\n- Re-analyze calls with updated AI model\n\nRequires the call to be in a terminal state (COMPLETED/FAILED/etc.)\nand have a transcript available.",
+        "description": "POST /api/v1/calls/:callId/analyze\n\nGenerates AI-powered insights from the call transcript:\n- Summary (2-3 sentences)\n- Sentiment analysis (positive/neutral/negative + confidence)\n- Detected intents\n- Key topics discussed\n- Action items\n- Call outcome\n\nThis endpoint is always available regardless of account auto-analysis settings.\nCan be used to:\n- Analyze calls that weren't auto-analyzed\n- Re-analyze calls with updated AI model\n\nRequires the call to be in a terminal state (COMPLETED/FAILED/etc.)\nand have a transcript available. Refused while the automatic analysis of\nthe call is still running (`analysisStatus` on the call details).",
         "operationId": "analyze_call",
         "parameters": [
           {
@@ -2365,6 +2586,16 @@
           },
           "404": {
             "description": "`resource_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`",
             "content": {
               "application/json": {
                 "schema": {
@@ -2553,6 +2784,16 @@
           },
           "404": {
             "description": "`resource_not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict` — the call is being dialled, or has no line to end",
             "content": {
               "application/json": {
                 "schema": {
@@ -4754,6 +4995,42 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Field to sort by: name, createdAt (default) or lastContactedAt",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ContactSortField"
+            }
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "description": "Sort direction: asc or desc (default desc)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          },
+          {
+            "name": "lastContactedAfter",
+            "in": "query",
+            "description": "Only contacts last called at or after this time (ISO 8601); never-called contacts are excluded",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lastContactedBefore",
+            "in": "query",
+            "description": "Only contacts last called at or before this time (ISO 8601); never-called contacts are excluded",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6426,7 +6703,7 @@
           "Errors"
         ],
         "summary": "Get error code catalog",
-        "description": "Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Use this to build error reference documentation or implement client-side error handling.",
+        "description": "Returns all API error codes and field validation codes with descriptions, HTTP status codes, and categories. Needs no sign-in.",
         "operationId": "error_catalog",
         "responses": {
           "200": {
@@ -6906,7 +7183,7 @@
           "Flow Templates"
         ],
         "summary": "List system templates",
-        "description": "GET /api/v1/flow-templates",
+        "description": "Returns the ready-made voice agent templates every account can start from, in display order, a page at a time: name, slug, description, category, tags and the flow definition. Needs no sign-in.",
         "operationId": "list_system_templates",
         "parameters": [
           {
@@ -7148,7 +7425,7 @@
           "Flow Templates"
         ],
         "summary": "Get template by slug",
-        "description": "GET /api/v1/flow-templates/:slug\n\nNote: This is a public endpoint that doesn't require auth, but if the user is logged in,\nthey can also see their account-specific templates",
+        "description": "Returns one ready-made voice agent template by its slug, with its flow definition. Needs no sign-in.",
         "operationId": "get_flow_template",
         "parameters": [
           {
@@ -8859,7 +9136,7 @@
           "AI Models"
         ],
         "summary": "List all providers (public)",
-        "description": "GET /api/v1/models",
+        "description": "Returns every text-to-speech, speech-to-text and language model provider with its models and their prices, optionally for one use case. Needs no sign-in.",
         "operationId": "list_providers_public",
         "parameters": [
           {
@@ -9753,7 +10030,7 @@
           "Phone Numbers"
         ],
         "summary": "Purchase phone number",
-        "description": "An account can hold a limited number of rented phone numbers\n(`phone_number_limit_reached`, higher once the account has made a payment)\nand buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and\nother free credit pays for numbers only after the first payment.\n\nPOST /api/v1/phone/numbers/twilio/purchase",
+        "description": "An account can hold a limited number of rented phone numbers\n(`phone_number_limit_reached`, higher once the account has made a payment)\nand buy only a few per 24 hours (`phone_purchase_rate_limited`). Trial and\nother free credit pays for numbers only after the first payment, except one\nnumber in a plan's free first month.\n\nBuying needs the account owner signed in to the dashboard: an API key gets\n`api_key_not_allowed`.\n\nPOST /api/v1/phone/numbers/twilio/purchase",
         "operationId": "purchase_phone_number",
         "requestBody": {
           "content": {
@@ -9777,7 +10054,7 @@
             }
           },
           "400": {
-            "description": "`validation_failed`, `phone_provider_not_active`",
+            "description": "`validation_failed`, `phone_provider_not_active`, `bad_request` (numbers are bought on a Twilio provider)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9807,7 +10084,7 @@
             }
           },
           "403": {
-            "description": "`forbidden`, `owner_verification_required`, `phone_number_limit_reached`",
+            "description": "`forbidden`, `api_key_not_allowed`, `owner_verification_required`, `phone_number_limit_reached`",
             "content": {
               "application/json": {
                 "schema": {
@@ -10602,7 +10879,7 @@
           "Billing"
         ],
         "summary": "Get public pricing",
-        "description": "Public endpoint — no authentication required.\nReturns telephony rates, phone number pricing, and recording storage pricing.\n\nLLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data\n(capabilities, languages, use-case filtering).",
+        "description": "Public endpoint — no authentication required.\nReturns telephony rates, the platform fee, phone number and recording\nstorage pricing, account limits, and monthly plans and the launch offer\nwhile they are on sale.\n\nLLM/STT/TTS pricing is served by `GET /api/v1/models/*` with richer data\n(capabilities, languages, use-case filtering).",
         "operationId": "get_public_pricing",
         "responses": {
           "200": {
@@ -10721,11 +10998,11 @@
           "Public Calls"
         ],
         "summary": "Get public ICE servers",
-        "description": "GET /api/v1/public/calls/ice-servers",
+        "description": "The STUN and TURN servers of the session's call, with credentials valid\nfor the call's maximum duration. Every request for the same call returns\nthe same servers (with the time they have left); the create-call response\ncarries them as well. A request sent while the call is still being created\nwaits a few seconds for it. A session without a live call gets `conflict`.\n\nGET /api/v1/public/calls/ice-servers",
         "operationId": "get_ice_servers",
         "responses": {
           "200": {
-            "description": "Short-lived ICE servers",
+            "description": "ICE servers of the session's call",
             "content": {
               "application/json": {
                 "schema": {
@@ -10746,6 +11023,16 @@
           },
           "403": {
             "description": "Insufficient permissions for this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict` — no call for this session",
             "content": {
               "application/json": {
                 "schema": {
@@ -11147,7 +11434,7 @@
             }
           },
           "503": {
-            "description": "`service_unavailable`",
+            "description": "`service_unavailable` — the agent or the audio connection could not be set up; the call is ended, start a new one",
             "content": {
               "application/json": {
                 "schema": {
@@ -13204,6 +13491,94 @@
         ]
       }
     },
+    "/api/v1/transfers/members/stats": {
+      "get": {
+        "tags": [
+          "Transfers"
+        ],
+        "summary": "Get team transfer stats",
+        "description": "How the people of your team handled transferred calls over a period: per\nperson and for the team, how many times a transfer rang them, how many\nthey answered, declined or missed, the median time to answer, and the\nlive calls they listened in on or took over. Every member of your\norganization is listed, also without activity; anyone else rung in this\naccount during the period (for example someone who has left) follows,\nwithout `memberId`. Days are UTC days.",
+        "operationId": "get_transfer_member_stats",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "description": "`today`, `7d` or `30d` (default: `today`); days are UTC days",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TransferStatsPeriod"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Team transfer stats over the period",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferMemberStatsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown period",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required — token is missing, expired, or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions for this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded — retry after the delay in the response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error — contact support with the requestId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/transfers/members/{memberId}/availability": {
       "get": {
         "tags": [
@@ -14292,6 +14667,15 @@
           }
         }
       },
+      "ActionImportance": {
+        "type": "string",
+        "description": "How much an action matters to the business",
+        "enum": [
+          "high",
+          "normal",
+          "low"
+        ]
+      },
       "ActionItem": {
         "type": "object",
         "description": "Action item extracted from the conversation by AI analysis",
@@ -14308,8 +14692,21 @@
             "type": "string",
             "description": "Description of the required action",
             "example": "Send follow-up email with pricing information"
+          },
+          "importance": {
+            "$ref": "#/components/schemas/ActionImportance",
+            "description": "How much it matters; calls analyzed before importance existed read as normal"
           }
         }
+      },
+      "ActionStatus": {
+        "type": "string",
+        "description": "Where an action stands",
+        "enum": [
+          "open",
+          "done",
+          "dismissed"
+        ]
       },
       "AddCampaignContactsRequest": {
         "type": "object",
@@ -14984,7 +15381,8 @@
           "call",
           "phone_purchase",
           "phone_monthly",
-          "recording_storage"
+          "recording_storage",
+          "text_conversation"
         ],
         "example": "call"
       },
@@ -15168,6 +15566,132 @@
         "enum": [
           "any",
           "all"
+        ]
+      },
+      "CallAction": {
+        "type": "object",
+        "description": "Something a person has to do after a call",
+        "required": [
+          "id",
+          "callId",
+          "description",
+          "importance",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "callId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The call the action came from",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the action was closed",
+            "example": "2026-01-16T09:00:00Z"
+          },
+          "contactId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The contact the call is linked to",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "contactName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the contact the call is linked to",
+            "example": "Jane Smith"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the action was created",
+            "example": "2026-01-15T10:30:00Z"
+          },
+          "description": {
+            "type": "string",
+            "description": "What has to be done",
+            "example": "Call Jane back about the refund"
+          },
+          "flowId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The agent that handled the call",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "flowName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the agent that handled the call",
+            "example": "Front desk"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier for the action",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "importance": {
+            "$ref": "#/components/schemas/ActionImportance",
+            "description": "How much it matters"
+          },
+          "phoneNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The other party's phone number in E.164 format",
+            "example": "+15551234567"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus",
+            "description": "Where it stands"
+          }
+        }
+      },
+      "CallActionListResponse": {
+        "type": "object",
+        "description": "A page of actions",
+        "required": [
+          "actions",
+          "meta"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallAction"
+            },
+            "description": "The actions, most important first, then newest first"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta",
+            "description": "Pagination details"
+          }
+        }
+      },
+      "CallAnalysisStatus": {
+        "type": "string",
+        "description": "Where a call's post-call analysis stands",
+        "enum": [
+          "not_analyzed",
+          "analyzing",
+          "analyzed"
         ]
       },
       "CallCostBreakdownResponse": {
@@ -15377,6 +15901,7 @@
           "createdAt",
           "isRecorded",
           "isAnalyzed",
+          "analysisStatus",
           "timeline"
         ],
         "properties": {
@@ -15385,6 +15910,10 @@
             "format": "uuid",
             "description": "Account that owns this call",
             "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "analysisStatus": {
+            "$ref": "#/components/schemas/CallAnalysisStatus",
+            "description": "Where the post-call analysis of this call stands"
           },
           "callSid": {
             "type": "string",
@@ -15707,7 +16236,10 @@
           "canceled",
           "telephony_error",
           "balance_depleted",
-          "reconciled"
+          "reconciled",
+          "transferred",
+          "media_timeout",
+          "max_duration"
         ]
       },
       "CallFailureCode": {
@@ -17044,6 +17576,14 @@
           }
         }
       },
+      "CampaignHoldReason": {
+        "type": "string",
+        "description": "Why a running campaign is not dialing although it has contacts left.\nUnlike a pause, the campaign stays `running` and dials again by itself.",
+        "enum": [
+          "daily_spend_cap",
+          "monthly_spend_cap"
+        ]
+      },
       "CampaignListResponse": {
         "type": "object",
         "description": "Paginated list of campaigns",
@@ -17453,6 +17993,26 @@
             "description": "Caller ID phone number in E.164 format",
             "example": "+15551234567"
           },
+          "heldUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the hold ends (the spend cap resets), only present with `holdReason`",
+            "example": "2026-11-20T00:00:00Z"
+          },
+          "holdReason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CampaignHoldReason",
+                "description": "Why a running campaign is not dialing right now, only present while it is held; it dials again by itself at `heldUntil`"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -17787,7 +18347,7 @@
           "description": {
             "type": "string",
             "description": "Human-readable charge description",
-            "example": "Call to Jane Smith via +15551234567"
+            "example": "Call with Jane Smith via +15551234567"
           },
           "failureCode": {
             "type": [
@@ -17961,7 +18521,16 @@
           "description": {
             "type": "string",
             "description": "Human-readable description",
-            "example": "Call to Jane Smith via +15551234567 (Sales Flow)"
+            "example": "Call with Jane Smith via +15551234567 (Sales Flow)"
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Length of the call in seconds, for call charges",
+            "example": 102
           },
           "failureCode": {
             "type": [
@@ -18086,10 +18655,13 @@
           "call_analysis",
           "voicemail_classification",
           "ai_decisions",
+          "post_transfer_transcription",
           "adjustment",
           "reservation",
           "recording_storage",
-          "assistant_usage"
+          "assistant_usage",
+          "text_usage",
+          "llm_usage"
         ],
         "example": "call_usage"
       },
@@ -18211,6 +18783,15 @@
             "example": "+15551234567"
           }
         }
+      },
+      "ConnectorAudience": {
+        "type": "string",
+        "description": "Who an agent's connector tools serve: `callers` (anyone who calls; only\nthe account's public connectors, to look facts up), `owner` (signed-in\nmembers, each reaching only their own connectors) or `team` (signed-in\nmembers; in an organization they reach all of its connectors).",
+        "enum": [
+          "callers",
+          "owner",
+          "team"
+        ]
       },
       "Contact": {
         "type": "object",
@@ -18518,6 +19099,15 @@
           }
         }
       },
+      "ContactSortField": {
+        "type": "string",
+        "description": "Sortable fields for the contact list",
+        "enum": [
+          "name",
+          "createdAt",
+          "lastContactedAt"
+        ]
+      },
       "ContactSummary": {
         "type": "object",
         "description": "Contact summary for the call details page",
@@ -18700,6 +19290,7 @@
           "llm_classification",
           "ai_decision",
           "assistant_usage",
+          "llm_text",
           "number_fee",
           "rental_fee",
           "recording_storage"
@@ -19475,7 +20066,7 @@
               "object",
               "null"
             ],
-            "description": "Additional metadata to attach to the call"
+            "description": "Additional metadata to attach to the call. Key names the platform\nreserves for its own use are dropped."
           }
         }
       },
@@ -19507,6 +20098,26 @@
             "format": "uuid",
             "description": "Flow ID used for the AI conversation",
             "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "iceServers": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IceServerEntry"
+            },
+            "description": "ICE servers (STUN + TURN) for this call, with credentials valid for the\ncall's maximum duration. Only on calls created with a publishable key:\nthe same servers the public ICE servers endpoint returns for the call.\nAbsent when they could not be issued; fetch them from that endpoint.",
+            "example": [
+              {
+                "urls": "stun:stun.cloudflare.com:3478"
+              },
+              {
+                "credential": "9a8e7d",
+                "urls": "turn:turn.cloudflare.com:3478?transport=udp",
+                "username": "b3f1c2"
+              }
+            ]
           },
           "offerDeadlineAt": {
             "type": [
@@ -19545,7 +20156,7 @@
               "object",
               "null"
             ],
-            "description": "Additional metadata to attach to the call"
+            "description": "Additional metadata to attach to the call. Key names the platform\nreserves for its own use are dropped."
           }
         }
       },
@@ -19893,7 +20504,6 @@
           "phone_verification_code_invalid",
           "bot_check_failed",
           "phone_verification_code_expired",
-          "phone_verification_code_used",
           "phone_number_missing",
           "email_not_verified",
           "disposable_email_not_allowed",
@@ -19925,6 +20535,12 @@
           "forbidden",
           "insufficient_permissions",
           "connectors_consent_required",
+          "admin_mfa_required",
+          "admin_edge_identity_required",
+          "admin_edge_identity_invalid",
+          "admin_edge_not_staff",
+          "admin_staff_token_refused",
+          "admin_cross_site_refused",
           "already_answered",
           "expired",
           "conflict",
@@ -19958,6 +20574,9 @@
           "concurrent_call_limit_exceeded",
           "daily_call_limit_exceeded",
           "contact_on_dnc_list",
+          "destination_not_allowed",
+          "destination_country_not_allowed",
+          "spend_cap_reached",
           "outside_callable_hours",
           "call_already_completed",
           "phone_provider_not_active",
@@ -19983,8 +20602,17 @@
           "apple_transaction_invalid",
           "apple_transaction_account_mismatch",
           "sandbox_purchase_not_allowed",
+          "google_play_purchase_invalid",
+          "google_play_purchase_account_mismatch",
+          "plan_change_at_renewal",
+          "plan_managed_by_app_store",
+          "plan_already_active",
+          "plan_terms_changed",
+          "plan_terms_required",
+          "apple_plan_expired",
+          "apple_plan_revoked",
+          "apple_plan_unknown_product",
           "template_variable_resolution_failed",
-          "phone_number_in_use",
           "phone_number_limit_reached",
           "mfa_token_invalid",
           "invalid_id_format",
@@ -20275,6 +20903,19 @@
           "flow_setting_changed"
         ]
       },
+      "FlowConnectors": {
+        "type": "object",
+        "description": "Connectors access of a flow's published version.",
+        "required": [
+          "audience"
+        ],
+        "properties": {
+          "audience": {
+            "$ref": "#/components/schemas/ConnectorAudience",
+            "description": "Who the published version's connector tools serve. When its agents\ndiffer, the widest reach is shown: `team`, then `owner`, then `callers`."
+          }
+        }
+      },
       "FlowCostBreakdown": {
         "type": "object",
         "description": "Flow-level cost aggregation",
@@ -20352,6 +20993,8 @@
           "status",
           "recordingOverride",
           "analysisOverride",
+          "postCallNotifications",
+          "transcribeAfterTransfer",
           "voicemailEnabled",
           "tags",
           "connectedPhones",
@@ -20384,6 +21027,17 @@
               "$ref": "#/components/schemas/ConnectedPhoneSummary"
             },
             "description": "Phone numbers currently connected to this flow"
+          },
+          "connectors": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowConnectors",
+                "description": "The published version's Connectors access: who its connector tools\nserve. Absent when the flow has no published version or its published\nversion has no Connectors node."
+              }
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -20439,6 +21093,10 @@
             "description": "Display name of the flow",
             "example": "Appointment Reminder"
           },
+          "postCallNotifications": {
+            "$ref": "#/components/schemas/PostCallNotifications",
+            "description": "What this flow's owners hear after a call"
+          },
           "publishedAt": {
             "type": [
               "string",
@@ -20466,6 +21124,11 @@
               "healthcare",
               "scheduling"
             ]
+          },
+          "transcribeAfterTransfer": {
+            "type": "boolean",
+            "description": "Whether the rest of a transferred call is transcribed from the call recording after the agent leaves",
+            "example": false
           },
           "updatedAt": {
             "type": "string",
@@ -20720,6 +21383,17 @@
               "$ref": "#/components/schemas/ConnectedPhoneSummary"
             },
             "description": "Phone numbers currently connected to this flow"
+          },
+          "connectors": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowConnectors",
+                "description": "The published version's Connectors access: who its connector tools\nserve. Absent when the flow has no published version or its published\nversion has no Connectors node."
+              }
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -21406,7 +22080,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Credential time-to-live in seconds",
-            "example": 86400
+            "example": 3600
           }
         }
       },
@@ -21683,6 +22357,14 @@
             "description": "URL to download the invoice PDF",
             "example": "https://pay.stripe.com/invoice/acct_1234/inv_5678/pdf"
           },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Invoice number printed on the invoice and its PDF; not set until the invoice is issued",
+            "example": "TALKIF-0001"
+          },
           "paidAt": {
             "type": [
               "string",
@@ -21735,7 +22417,7 @@
       },
       "LLMServiceDefinition": {
         "type": "object",
-        "description": "LLM service configuration\n\nSupports: openai, anthropic, google, grok",
+        "description": "LLM service configuration\n\nProviders: `openai`, `anthropic` and `grok`. `GET /api/v1/models` lists\nthe models each one offers.",
         "required": [
           "provider",
           "model"
@@ -21746,7 +22428,7 @@
               "string",
               "null"
             ],
-            "description": "Azure OpenAI deployment endpoint (required for Azure, omit for standard OpenAI)"
+            "description": "Not supported: models run on Talkif's own provider accounts. A flow\nthat sets it is refused (`unsupported`)."
           },
           "label": {
             "type": [
@@ -21754,7 +22436,7 @@
               "null"
             ],
             "description": "Display label for UI",
-            "example": "OpenAI GPT-4"
+            "example": "GPT-5.6 Luna"
           },
           "maxTokens": {
             "type": [
@@ -22045,8 +22727,8 @@
           },
           "name": {
             "type": "string",
-            "description": "Display name (e.g., \"GPT-4o\", \"Claude 3.5 Sonnet\")",
-            "example": "GPT-4o"
+            "description": "Display name (e.g., \"GPT-5.6 Luna\", \"Claude Sonnet 5.5\")",
+            "example": "GPT-5.6 Luna"
           },
           "pricing": {
             "oneOf": [
@@ -22181,7 +22863,7 @@
               "object",
               "null"
             ],
-            "description": "Additional metadata to attach to the call"
+            "description": "Additional metadata to attach to the call. Key names the platform\nreserves for its own use are dropped."
           },
           "providerId": {
             "type": "string",
@@ -22337,14 +23019,14 @@
       },
       "MaxCallDurationSettings": {
         "type": "object",
-        "description": "Hard call-duration cap settings for a flow.\n\nOmitting this block leaves the cap OFF. Sending it fully replaces the\nflow's cap config.",
+        "description": "Hard call-duration cap settings for a flow.\n\nWithout a cap of its own (block omitted or `enabled: false`), a call\nstill ends after 60 minutes. Sending the block fully replaces the\nflow's cap config.",
         "required": [
           "enabled"
         ],
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Whether the hard cap is enabled.",
+            "description": "Whether the flow sets its own cap. When `false`, calls end after 60\nminutes.",
             "example": true
           },
           "endMessage": {
@@ -23679,6 +24361,86 @@
           }
         }
       },
+      "PlanOfferResponse": {
+        "type": "object",
+        "description": "A plan on sale.",
+        "required": [
+          "key",
+          "amountCents",
+          "includedMinutes",
+          "yearlyPriceCents",
+          "yearlyCreditCents",
+          "yearlyIncludedMinutes",
+          "weeklyCreditCents",
+          "weeklyIncludedMinutes"
+        ],
+        "properties": {
+          "amountCents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Charged every month and added as credit, in cents",
+            "example": 5000
+          },
+          "includedMinutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Monthly minutes without the platform fee",
+            "example": 280
+          },
+          "key": {
+            "type": "string",
+            "example": "growth"
+          },
+          "platformFeeMicrocents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Platform fee per minute on every call while the plan is active, in\nmicrocents; null when the plan pays the standard rate",
+            "example": 48000
+          },
+          "weeklyCreditCents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Credit a yearly plan adds every week, in cents; the last week of the\nyear adds what is left of the yearly credit",
+            "example": 1153
+          },
+          "weeklyIncludedMinutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Minutes without the platform fee a yearly plan adds every week; the\nlast week of the year adds what is left of the yearly minutes",
+            "example": 64
+          },
+          "yearlyCreditCents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Credit a yearly plan adds over its year (twelve months), in cents",
+            "example": 60000
+          },
+          "yearlyIncludedMinutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Minutes without the platform fee over a yearly plan's year (twelve\nmonths)",
+            "example": 3360
+          },
+          "yearlyPriceCents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Price of the plan billed yearly on the website, charged once a year:\nten times the monthly amount, in cents. In the iPhone and Mac apps the\nApp Store shows its own price",
+            "example": 50000
+          }
+        }
+      },
+      "PostCallNotifications": {
+        "type": "string",
+        "description": "What a flow's owners hear after a call",
+        "enum": [
+          "off",
+          "high_only",
+          "every_call"
+        ]
+      },
       "PricingEntry": {
         "type": "object",
         "description": "A single provider/model with its rate(s)",
@@ -23772,6 +24534,79 @@
           }
         }
       },
+      "PublicLaunchOffer": {
+        "type": "object",
+        "description": "Launch offer: calls without the platform fee for a while",
+        "required": [
+          "minutes",
+          "days"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days the offer runs after it is claimed",
+            "example": 90
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Minutes of calls without the platform fee",
+            "example": 1000
+          }
+        }
+      },
+      "PublicLimitLevel": {
+        "type": "object",
+        "description": "One level of account limits, as published on the pricing page.",
+        "required": [
+          "level",
+          "concurrentCalls",
+          "callsPerMinute",
+          "phoneNumbers",
+          "callsPerDay"
+        ],
+        "properties": {
+          "callsPerDay": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Outbound calls per UTC day",
+            "example": 15000
+          },
+          "callsPerMinute": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Calls started per minute",
+            "example": 90
+          },
+          "concurrentCalls": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Calls running at the same time",
+            "example": 15
+          },
+          "level": {
+            "type": "string",
+            "description": "`unpaid`, `paid` or `spend_tier`",
+            "example": "spend_tier"
+          },
+          "minPaid30dCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Payments in the last 30 days that reach this level, in cents:\nabsent for `unpaid`, 0 for `paid` (any payment)",
+            "example": 5000
+          },
+          "phoneNumbers": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Phone numbers on the account",
+            "example": 15
+          }
+        }
+      },
       "PublicPhoneNumberPricing": {
         "type": "object",
         "description": "Phone number pricing (starting from cheapest)",
@@ -23791,18 +24626,91 @@
           }
         }
       },
+      "PublicPlans": {
+        "type": "object",
+        "description": "Monthly plans: an automatic monthly top-up with small extras",
+        "required": [
+          "catalog",
+          "assistantPercent"
+        ],
+        "properties": {
+          "assistantPercent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Assistant credit with each plan payment, percent of the payment",
+            "example": 15
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanOfferResponse"
+            },
+            "description": "Plans on sale; the amount is charged every month and added as credit"
+          },
+          "freeFirstMonthPlanKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The plan whose first month is free for new customers; null when none",
+            "example": "starter"
+          }
+        }
+      },
       "PublicPricingResponse": {
         "type": "object",
-        "description": "Public pricing response for telephony, phone numbers, and storage\n\nLLM/STT/TTS pricing is served by `/api/v1/models/*` with richer data\n(capabilities, languages, use-case filtering).",
+        "description": "Public pricing response: telephony, the platform fee, phone numbers,\nstorage, account limits, and monthly plans and offers while on sale\n\nLLM/STT/TTS pricing is served by `/api/v1/models/*` with richer data\n(capabilities, languages, use-case filtering).",
         "required": [
           "telephony",
           "phoneNumbers",
-          "recordingStorage"
+          "recordingStorage",
+          "limitLevels",
+          "topUp"
         ],
         "properties": {
+          "launchOffer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicLaunchOffer",
+                "description": "Launch offer; null while it is not running"
+              }
+            ]
+          },
+          "limitLevels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicLimitLevel"
+            },
+            "description": "Account limits by payments in the last 30 days, lowest level first"
+          },
           "phoneNumbers": {
             "$ref": "#/components/schemas/PublicPhoneNumberPricing",
             "description": "Phone number purchase and rental pricing"
+          },
+          "plans": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PublicPlans",
+                "description": "Monthly plans; null while plans are not on sale"
+              }
+            ]
+          },
+          "platformFee": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RateInfo",
+                "description": "Talkif's platform fee per minute of call, on top of the provider rates"
+              }
+            ]
           },
           "recordingStorage": {
             "$ref": "#/components/schemas/RecordingStoragePricing",
@@ -23814,6 +24722,39 @@
               "$ref": "#/components/schemas/PricingEntry"
             },
             "description": "Telephony provider rates (per-minute pricing)"
+          },
+          "topUp": {
+            "$ref": "#/components/schemas/PublicTopUp",
+            "description": "Pay-as-you-go top-ups"
+          }
+        }
+      },
+      "PublicTopUp": {
+        "type": "object",
+        "description": "Pay-as-you-go top-ups",
+        "required": [
+          "minAmountCents",
+          "maxAmountCents",
+          "assistantPercent"
+        ],
+        "properties": {
+          "assistantPercent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Assistant credit with each top-up, percent of the payment",
+            "example": 10
+          },
+          "maxAmountCents": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Largest single top-up, in cents",
+            "example": 1000000
+          },
+          "minAmountCents": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Smallest top-up, in cents",
+            "example": 1000
           }
         }
       },
@@ -24313,7 +25254,7 @@
       },
       "STTServiceDefinition": {
         "type": "object",
-        "description": "STT service configuration\n\nSupports: deepgram, soniox, elevenlabs, cartesia.\nUse `language` for single-language providers, `languages` for Soniox multi-language.",
+        "description": "STT service configuration\n\nProviders: `deepgram`, `soniox`, `elevenlabs`, `cartesia`, `aws` and `xai`.\n`GET /api/v1/models` lists the models each one offers.\nUse `language` for single-language providers, `languages` for Soniox multi-language.",
         "required": [
           "provider",
           "model"
@@ -25094,7 +26035,7 @@
       },
       "TTSServiceDefinition": {
         "type": "object",
-        "description": "TTS service configuration\n\nSupports: elevenlabs, cartesia.\nProvider-specific fields are flattened — only relevant fields are set per provider.",
+        "description": "TTS service configuration\n\nProviders: `elevenlabs`, `cartesia` and `xai`. `GET /api/v1/models` lists\nthe models each one offers.\nProvider-specific fields are flattened — only relevant fields are set per provider.",
         "required": [
           "provider",
           "voiceId",
@@ -25370,6 +26311,11 @@
               }
             ]
           },
+          "postTransfer": {
+            "type": "boolean",
+            "description": "Transcribed from the call recording after the agent left a transferred call, not live",
+            "example": false
+          },
           "speaker": {
             "$ref": "#/components/schemas/TranscriptSpeaker",
             "description": "Who spoke this message"
@@ -25379,8 +26325,8 @@
               "string",
               "null"
             ],
-            "description": "Display name of the speaker",
-            "example": "Appointment Bot"
+            "description": "Display name of the speaker when known: the contact's name for the caller, the transfer destination or the teammate who took the call for a colleague",
+            "example": "Jane Smith"
           },
           "timestampMs": {
             "type": "integer",
@@ -25527,7 +26473,8 @@
         "enum": [
           "ai",
           "human",
-          "colleague"
+          "colleague",
+          "participant"
         ]
       },
       "TransferAppDelivery": {
@@ -25854,6 +26801,84 @@
           }
         }
       },
+      "TransferMemberStats": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/TransferStatsCounts",
+            "description": "The person's activity over the period"
+          },
+          {
+            "type": "object",
+            "required": [
+              "userId",
+              "name"
+            ],
+            "properties": {
+              "memberId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "Membership ID; absent for someone rung in this account who is not a\nmember of its organization today",
+                "example": "550e8400-e29b-41d4-a716-446655440000"
+              },
+              "name": {
+                "type": "string",
+                "description": "Full name",
+                "example": "Ayşe Yılmaz"
+              },
+              "userId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "User ID; the same ID `GET /api/v1/transfers/members` lists",
+                "example": "550e8400-e29b-41d4-a716-446655440000"
+              }
+            }
+          }
+        ],
+        "description": "One person's transfer activity over the period"
+      },
+      "TransferMemberStatsResponse": {
+        "type": "object",
+        "description": "Transfer activity of your team over a period",
+        "required": [
+          "period",
+          "from",
+          "to",
+          "members",
+          "team"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the period: 00:00 UTC of its first day",
+            "example": "2026-01-15T00:00:00Z"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferMemberStats"
+            },
+            "description": "Every member of your organization (also without activity), then\nanyone else rung in this account during the period"
+          },
+          "period": {
+            "$ref": "#/components/schemas/TransferStatsPeriod",
+            "description": "The period counted"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TransferStatsCounts",
+            "description": "The team's totals: the sum over `members`; the median over all their\naccepted offers"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "End of the period: the time of the request",
+            "example": "2026-01-15T10:30:00Z"
+          }
+        }
+      },
       "TransferOffer": {
         "type": "object",
         "description": "A transfer offer to your app: the body of the `transfer.offer` webhook and\nof `GET /api/v1/transfers/offers/{offerId}`.",
@@ -26116,6 +27141,81 @@
           }
         }
       },
+      "TransferStatsCounts": {
+        "type": "object",
+        "description": "How transfer offers ended, and the listen-ins and take-overs",
+        "required": [
+          "offered",
+          "answered",
+          "declined",
+          "missed",
+          "withdrawn",
+          "takeovers",
+          "listens"
+        ],
+        "properties": {
+          "answered": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offers the person accepted",
+            "example": 9
+          },
+          "declined": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offers the person declined",
+            "example": 1
+          },
+          "listens": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Live calls the person listened in on",
+            "example": 5
+          },
+          "medianAnswerMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Median time from the first ring to the accept, in milliseconds;\nabsent without accepted offers",
+            "example": 4200
+          },
+          "missed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offers that rang out without anyone taking the call",
+            "example": 1
+          },
+          "offered": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Times a transfer rang the person (for the team: summed over its\npeople, so a transfer ringing three people counts three)",
+            "example": 12
+          },
+          "takeovers": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Live calls the person took over",
+            "example": 2
+          },
+          "withdrawn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offers that stopped ringing before the person answered: a teammate or\nanother destination took the call, the caller hung up, or the\ntransfer was cancelled",
+            "example": 1
+          }
+        }
+      },
+      "TransferStatsPeriod": {
+        "type": "string",
+        "description": "The period team stats cover. Days are UTC days.",
+        "enum": [
+          "today",
+          "7d",
+          "30d"
+        ]
+      },
       "TransformationSummary": {
         "type": "object",
         "description": "Transformation summary for publish response",
@@ -26362,6 +27462,19 @@
             "type": "string",
             "description": "Provider identifier (e.g., \"elevenlabs\")",
             "example": "elevenlabs"
+          }
+        }
+      },
+      "UpdateCallActionRequest": {
+        "type": "object",
+        "description": "Request to change where an action stands",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus",
+            "description": "The new status; `open` reopens a closed action"
           }
         }
       },
@@ -26744,6 +27857,17 @@
             "description": "Updated display name (1-255 characters)",
             "example": "Appointment Reminder"
           },
+          "postCallNotifications": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PostCallNotifications",
+                "description": "What this flow's owners hear after a call"
+              }
+            ]
+          },
           "recordingOverride": {
             "type": [
               "string",
@@ -26765,6 +27889,14 @@
               "healthcare",
               "scheduling"
             ]
+          },
+          "transcribeAfterTransfer": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Transcribe the rest of a transferred call from the call recording after the agent leaves (off by default; needs recording on; billed per started minute of that audio at the speech-to-text rate)",
+            "example": true
           },
           "userIdle": {
             "oneOf": [
@@ -27235,7 +28367,7 @@
             "items": {
               "$ref": "#/components/schemas/IceServerEntry"
             },
-            "description": "ICE servers from `GET /api/v1/calls/webrtc/ice-servers`, so both ends use the same servers"
+            "description": "Ignored; the agent uses ICE servers Talkif issues for it (accepted so older clients keep working)"
           },
           "sdp": {
             "type": "string",

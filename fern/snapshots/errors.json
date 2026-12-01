@@ -22,7 +22,7 @@
       "title": "Phone Already Exists",
       "category": "conflict",
       "categoryTitle": "Conflicts",
-      "description": "An account with this phone number already exists. Try logging in instead, or use a different number."
+      "description": "This phone number is already on a Talkif account. Use a different number."
     },
     {
       "code": "contact_phone_already_exists",
@@ -199,14 +199,6 @@
       "category": "authentication",
       "categoryTitle": "Authentication",
       "description": "The phone verification code has expired (codes are valid for 10 minutes). Request a new verification code."
-    },
-    {
-      "code": "phone_verification_code_used",
-      "status": 400,
-      "title": "Phone Verification Code Used",
-      "category": "authentication",
-      "categoryTitle": "Authentication",
-      "description": "This phone verification code has already been used. Request a new code if you need to verify again."
     },
     {
       "code": "phone_number_missing",
@@ -455,6 +447,54 @@
       "category": "authorization",
       "categoryTitle": "Authorization",
       "description": "Connectors are not turned on for this account. An owner or admin of the account must accept Connectors in the dashboard (Developer > Integrations), then connect again."
+    },
+    {
+      "code": "admin_mfa_required",
+      "status": 403,
+      "title": "Two-Factor Authentication Required",
+      "category": "authorization",
+      "categoryTitle": "Authorization",
+      "description": "Talkif staff tools need two-factor authentication on your login. Turn it on, then try again."
+    },
+    {
+      "code": "admin_edge_identity_required",
+      "status": 403,
+      "title": "Staff Sign-In Required",
+      "category": "authorization",
+      "categoryTitle": "Authorization",
+      "description": "Talkif staff tools are used through the staff sign-in only. Open them through the staff sign-in, then try again."
+    },
+    {
+      "code": "admin_edge_identity_invalid",
+      "status": 401,
+      "title": "Staff Sign-In Not Valid",
+      "category": "authentication",
+      "categoryTitle": "Authentication",
+      "description": "The staff sign-in could not be checked or has expired. Sign in to the staff tools again."
+    },
+    {
+      "code": "admin_edge_not_staff",
+      "status": 403,
+      "title": "Not On The Staff List",
+      "category": "authorization",
+      "categoryTitle": "Authorization",
+      "description": "This account cannot use the Talkif staff tools: it is not on the staff list, it is not an account of the staff Google Workspace, the staff member is disabled, or it is not the Google account this staff member signs in with. The message says which."
+    },
+    {
+      "code": "admin_staff_token_refused",
+      "status": 401,
+      "title": "Staff Console Only",
+      "category": "authentication",
+      "categoryTitle": "Authentication",
+      "description": "Staff actions are only available in the staff console. Talkif logins and API keys are not accepted on staff routes."
+    },
+    {
+      "code": "admin_cross_site_refused",
+      "status": 403,
+      "title": "Not Sent By The Staff App",
+      "category": "authorization",
+      "categoryTitle": "Authorization",
+      "description": "Changes to the Talkif staff tools are accepted only from the staff app itself. Make the change there."
     },
     {
       "code": "already_answered",
@@ -721,6 +761,30 @@
       "description": "This phone number is on your account's Do Not Call list. Remove it from the DNC list before calling, or skip this contact."
     },
     {
+      "code": "destination_not_allowed",
+      "status": 422,
+      "title": "Destination Not Allowed",
+      "category": "calls",
+      "categoryTitle": "Calls",
+      "description": "This number cannot be called from your account. Premium-rate and toll-fraud ranges are always refused; high-cost destinations and destinations whose price cannot be confirmed open on Talkif phone numbers once your account has made enough payments, or on request to support."
+    },
+    {
+      "code": "destination_country_not_allowed",
+      "status": 422,
+      "title": "Destination Country Not Allowed",
+      "category": "calls",
+      "categoryTitle": "Calls",
+      "description": "Outbound calls to this country are not turned on for your account. An owner or admin can add the country to the account's destination countries in Settings → Compliance."
+    },
+    {
+      "code": "spend_cap_reached",
+      "status": 422,
+      "title": "Spend Cap Reached",
+      "category": "calls",
+      "categoryTitle": "Calls",
+      "description": "The call would pass the account's outbound call spend cap for the day or the month (meta.period, meta.capCents, meta.spentCents). Calls that would pass it are refused until the period ends (meta.resetsAt); the account owner can review the caps in billing settings."
+    },
+    {
       "code": "outside_callable_hours",
       "status": 422,
       "title": "Outside Callable Hours",
@@ -806,7 +870,7 @@
       "title": "Phone Already Registered",
       "category": "phones",
       "categoryTitle": "Phone Numbers",
-      "description": "This phone number is already registered in the system. Use a different number or check existing phone numbers."
+      "description": "This phone number is already registered: on a Talkif account as a number, or as the verified phone of another Talkif user. Use a different number, or sign in to the account that has it."
     },
     {
       "code": "cannot_delete_system_provider",
@@ -918,7 +982,87 @@
       "title": "Test Purchase Not Allowed",
       "category": "payment",
       "categoryTitle": "Payment",
-      "description": "Test (sandbox) App Store purchases do not add credit to this account. Buy from the App Store version of the app."
+      "description": "Test purchases do not add credit to this account. Buy from the released version of the app in the App Store or Google Play."
+    },
+    {
+      "code": "google_play_purchase_invalid",
+      "status": 400,
+      "title": "Google Play Purchase Invalid",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The Google Play purchase could not be confirmed, or it is not a Talkif credit pack. No credit was added."
+    },
+    {
+      "code": "google_play_purchase_account_mismatch",
+      "status": 403,
+      "title": "Google Play Purchase For Another Account",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The Google Play purchase was made for a different Talkif account. Select that account and send the purchase again."
+    },
+    {
+      "code": "plan_change_at_renewal",
+      "status": 409,
+      "title": "Plan Changes At Renewal",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "A yearly plan, and a switch between monthly and yearly billing, change only at the next renewal. Schedule the change for the renewal (`atRenewal: true`); nothing is charged until then."
+    },
+    {
+      "code": "plan_managed_by_app_store",
+      "status": 409,
+      "title": "Plan Managed In The App Store",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "This plan was bought in the iPhone or Mac app and is billed by Apple. Change, cancel or get a refund for it in your Apple account's subscription settings."
+    },
+    {
+      "code": "plan_already_active",
+      "status": 409,
+      "title": "Plan Already Active",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The account already has a plan, bought on the website or in the app. Change that plan instead of starting another; an App Store plan is changed in the App Store."
+    },
+    {
+      "code": "plan_terms_changed",
+      "status": 409,
+      "title": "Plan Terms Changed",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The plan terms changed since they were shown. Reload them and agree to the current version."
+    },
+    {
+      "code": "plan_terms_required",
+      "status": 409,
+      "title": "Plan Terms Required",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "Starting a plan needs the plan terms the buyer agreed to. Show the current terms and send their version with the purchase."
+    },
+    {
+      "code": "apple_plan_expired",
+      "status": 400,
+      "title": "App Store Plan Purchase Expired",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The App Store plan purchase is for a subscription period that is already over. Nothing was added."
+    },
+    {
+      "code": "apple_plan_revoked",
+      "status": 400,
+      "title": "App Store Plan Purchase Refunded",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "Apple refunded or revoked this App Store plan purchase. Nothing was added."
+    },
+    {
+      "code": "apple_plan_unknown_product",
+      "status": 400,
+      "title": "Unknown App Store Plan Product",
+      "category": "payment",
+      "categoryTitle": "Payment",
+      "description": "The App Store subscription is not one of the plans sold in the app. Nothing was added."
     },
     {
       "code": "template_variable_resolution_failed",
@@ -927,14 +1071,6 @@
       "category": "templates",
       "categoryTitle": "Templates",
       "description": "One or more template variables could not be resolved. Ensure all required variables are provided in the request."
-    },
-    {
-      "code": "phone_number_in_use",
-      "status": 409,
-      "title": "Phone Number In Use",
-      "category": "phones",
-      "categoryTitle": "Phone Numbers",
-      "description": "This phone number is already in use by another user. Use a different phone number."
     },
     {
       "code": "phone_number_limit_reached",
@@ -990,7 +1126,7 @@
       "title": "Unsupported Kind",
       "category": "transfers",
       "categoryTitle": "Call Transfer",
-      "description": "This destination kind is not available yet. Use a phone destination."
+      "description": "This destination kind can't be created yet. Use `phone`, `available_humans` or `app`."
     },
     {
       "code": "offer_taken",
@@ -1030,7 +1166,7 @@
       "title": "Takeover Unsupported",
       "category": "transfers",
       "categoryTitle": "Call Transfer",
-      "description": "This call does not run through a Talkif call room, so it cannot be listened to or taken over."
+      "description": "This call can't be listened to or taken over: its connection doesn't support it. Other live calls may; contact support if you expected this one to."
     },
     {
       "code": "schedule_not_found",

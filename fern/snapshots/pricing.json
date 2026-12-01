@@ -18,13 +18,13 @@
       "provider": "twilio",
       "model": null,
       "rates": {
-        "perMinuteOutbound": {
-          "microcents": 14000,
-          "display": "$0.0140"
-        },
         "perMinuteInbound": {
           "microcents": 8500,
           "display": "$0.0085"
+        },
+        "perMinuteOutbound": {
+          "microcents": 14000,
+          "display": "$0.0140"
         }
       }
     },
@@ -32,17 +32,21 @@
       "provider": "whatsapp",
       "model": null,
       "rates": {
-        "perMinuteInbound": {
+        "perMinuteOutbound": {
           "microcents": 0,
           "display": "$0.0000"
         },
-        "perMinuteOutbound": {
+        "perMinuteInbound": {
           "microcents": 0,
           "display": "$0.0000"
         }
       }
     }
   ],
+  "platformFee": {
+    "microcents": 50000,
+    "display": "$0.0500"
+  },
   "phoneNumbers": {
     "startingFrom": {
       "microcents": 1150000,
@@ -56,5 +60,87 @@
       "display": "$0.5000"
     },
     "note": "Billed based on actual storage duration. Minimum 1 day charged."
+  },
+  "limitLevels": [
+    {
+      "level": "unpaid",
+      "minPaid30dCents": null,
+      "concurrentCalls": 3,
+      "callsPerMinute": 20,
+      "phoneNumbers": 2,
+      "callsPerDay": 300
+    },
+    {
+      "level": "paid",
+      "minPaid30dCents": 0,
+      "concurrentCalls": 10,
+      "callsPerMinute": 60,
+      "phoneNumbers": 10,
+      "callsPerDay": 10000
+    },
+    {
+      "level": "spend_tier",
+      "minPaid30dCents": 5000,
+      "concurrentCalls": 15,
+      "callsPerMinute": 90,
+      "phoneNumbers": 15,
+      "callsPerDay": 15000
+    },
+    {
+      "level": "spend_tier",
+      "minPaid30dCents": 10000,
+      "concurrentCalls": 20,
+      "callsPerMinute": 120,
+      "phoneNumbers": 25,
+      "callsPerDay": 25000
+    }
+  ],
+  "plans": {
+    "catalog": [
+      {
+        "key": "starter",
+        "amountCents": 2000,
+        "includedMinutes": 100,
+        "platformFeeMicrocents": null,
+        "yearlyPriceCents": 20000,
+        "yearlyCreditCents": 24000,
+        "yearlyIncludedMinutes": 1200,
+        "weeklyCreditCents": 461,
+        "weeklyIncludedMinutes": 23
+      },
+      {
+        "key": "growth",
+        "amountCents": 5000,
+        "includedMinutes": 280,
+        "platformFeeMicrocents": 48000,
+        "yearlyPriceCents": 50000,
+        "yearlyCreditCents": 60000,
+        "yearlyIncludedMinutes": 3360,
+        "weeklyCreditCents": 1153,
+        "weeklyIncludedMinutes": 64
+      },
+      {
+        "key": "pro",
+        "amountCents": 10000,
+        "includedMinutes": 650,
+        "platformFeeMicrocents": 45000,
+        "yearlyPriceCents": 100000,
+        "yearlyCreditCents": 120000,
+        "yearlyIncludedMinutes": 7800,
+        "weeklyCreditCents": 2307,
+        "weeklyIncludedMinutes": 150
+      }
+    ],
+    "assistantPercent": 15,
+    "freeFirstMonthPlanKey": "starter"
+  },
+  "launchOffer": {
+    "minutes": 1000,
+    "days": 90
+  },
+  "topUp": {
+    "minAmountCents": 1000,
+    "maxAmountCents": 1000000,
+    "assistantPercent": 10
   }
 }
