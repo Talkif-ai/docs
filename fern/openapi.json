@@ -1185,7 +1185,17 @@
         },
         "responses": {
           "201": {
-            "description": "Call initiated or queued",
+            "description": "Call initiated (`type: \"initiated\"`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MakeCallResponse"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Call queued until capacity frees up (`type: \"queued\"`, with `queueId`, `position`, `estimatedWaitSeconds`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -17222,12 +17232,12 @@
           },
           "endTime": {
             "type": "string",
-            "description": "End time in HH:MM format (UTC), must be after start_time",
+            "description": "End time in HH:MM format, same time zone as `startTime`; must be after `startTime`",
             "example": "17:00"
           },
           "startTime": {
             "type": "string",
-            "description": "Start time in HH:MM format (UTC)",
+            "description": "Start time in HH:MM format, wall-clock time in each contact's local time\nzone when `respectContactTimezone` is on (the default)",
             "example": "09:00"
           }
         }
@@ -17251,7 +17261,7 @@
           },
           "endTime": {
             "type": "string",
-            "description": "End time in HH:MM format (UTC)",
+            "description": "End time in HH:MM format, same time zone as `startTime`",
             "example": "17:00"
           },
           "id": {
@@ -17262,7 +17272,7 @@
           },
           "startTime": {
             "type": "string",
-            "description": "Start time in HH:MM format (UTC)",
+            "description": "Start time in HH:MM format, wall-clock time in each contact's local time\nzone when `respectContactTimezone` is on (the default)",
             "example": "09:00"
           }
         }
@@ -22919,22 +22929,6 @@
           "providerId"
         ],
         "properties": {
-          "campaignContactId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid",
-            "description": "Ignored: only the platform links a call to a campaign contact."
-          },
-          "campaignId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid",
-            "description": "Ignored: only the platform links a call to a campaign."
-          },
           "contactId": {
             "type": [
               "string",
@@ -22974,17 +22968,6 @@
             "format": "uuid",
             "description": "Provider ID to route the call through",
             "example": "550e8400-e29b-41d4-a716-446655440000"
-          },
-          "source": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CallSource",
-                "description": "Ignored: calls made through this endpoint are always `direct`. Campaign\nand schedule calls are created by the platform."
-              }
-            ]
           },
           "toNumber": {
             "type": "string",

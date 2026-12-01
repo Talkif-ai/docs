@@ -40,8 +40,6 @@
 | `phone_verification_code_invalid` | 400 | **Phone Verification Code Invalid** — The phone verification code is incorrect. Check the code and try again, or request a new one. |
 | `phone_verification_refused` | 400 | **Phone Verification Refused** — We can't send a verification code for this request. If you think this is a mistake, contact support@talkif.ai. |
 | `request_blocked` | 400 | **Request Blocked** — This request can't be accepted. If you think this is a mistake, contact support@talkif.ai. |
-| `admin_edge_identity_invalid` | 401 | **Staff Sign-In Not Valid** — The staff sign-in could not be checked or has expired. Sign in to the staff tools again. |
-| `admin_staff_token_refused` | 401 | **Staff Console Only** — Staff actions are only available in the staff console. Talkif logins and API keys are not accepted on staff routes. |
 | `invalid_credentials` | 401 | **Invalid Credentials** — The email and password combination does not match any account. Double-check your credentials or use the forgot password flow. |
 | `passkey_not_found` | 401 | **Passkey Not Found** — This passkey is not registered to any account. It was removed or its account was deleted. Delete it from your password manager and sign in another way. |
 | `refresh_token_invalid` | 401 | **Refresh Token Invalid** — The refresh token is invalid, has been revoked, or has expired. Log in again to obtain new tokens. |
@@ -56,10 +54,6 @@
 | --- | --- | --- |
 | `account_access_denied` | 403 | **Account Access Denied** — You do not have permission to access this account. Verify the account ID or request access from the account owner. |
 | `account_suspended` | 403 | **Account Suspended** — This account has been suspended by an administrator. Contact support to resolve the suspension. |
-| `admin_cross_site_refused` | 403 | **Not Sent By The Staff App** — Changes to the Talkif staff tools are accepted only from the staff app itself. Make the change there. |
-| `admin_edge_identity_required` | 403 | **Staff Sign-In Required** — Talkif staff tools are used through the staff sign-in only. Open them through the staff sign-in, then try again. |
-| `admin_edge_not_staff` | 403 | **Not On The Staff List** — This account cannot use the Talkif staff tools: it is not on the staff list, it is not an account of the staff Google Workspace, the staff member is disabled, or it is not the Google account this staff member signs in with. The message says which. |
-| `admin_mfa_required` | 403 | **Two-Factor Authentication Required** — Talkif staff tools need two-factor authentication on your login. Turn it on, then try again. |
 | `connectors_consent_required` | 403 | **Connectors Not Turned On** — Connectors are not turned on for this account. An owner or admin of the account must accept Connectors in the dashboard (Developer > Integrations), then connect again. |
 | `forbidden` | 403 | **Forbidden** — You do not have permission to perform this action. Contact the account owner for access. |
 | `insufficient_permissions` | 403 | **Insufficient Permissions** — Your role does not have sufficient permissions for this action. Contact your organization owner or admin. |

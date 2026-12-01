@@ -457,54 +457,6 @@
       "description": "Connectors are not turned on for this account. An owner or admin of the account must accept Connectors in the dashboard (Developer > Integrations), then connect again."
     },
     {
-      "code": "admin_mfa_required",
-      "status": 403,
-      "title": "Two-Factor Authentication Required",
-      "category": "authorization",
-      "categoryTitle": "Authorization",
-      "description": "Talkif staff tools need two-factor authentication on your login. Turn it on, then try again."
-    },
-    {
-      "code": "admin_edge_identity_required",
-      "status": 403,
-      "title": "Staff Sign-In Required",
-      "category": "authorization",
-      "categoryTitle": "Authorization",
-      "description": "Talkif staff tools are used through the staff sign-in only. Open them through the staff sign-in, then try again."
-    },
-    {
-      "code": "admin_edge_identity_invalid",
-      "status": 401,
-      "title": "Staff Sign-In Not Valid",
-      "category": "authentication",
-      "categoryTitle": "Authentication",
-      "description": "The staff sign-in could not be checked or has expired. Sign in to the staff tools again."
-    },
-    {
-      "code": "admin_edge_not_staff",
-      "status": 403,
-      "title": "Not On The Staff List",
-      "category": "authorization",
-      "categoryTitle": "Authorization",
-      "description": "This account cannot use the Talkif staff tools: it is not on the staff list, it is not an account of the staff Google Workspace, the staff member is disabled, or it is not the Google account this staff member signs in with. The message says which."
-    },
-    {
-      "code": "admin_staff_token_refused",
-      "status": 401,
-      "title": "Staff Console Only",
-      "category": "authentication",
-      "categoryTitle": "Authentication",
-      "description": "Staff actions are only available in the staff console. Talkif logins and API keys are not accepted on staff routes."
-    },
-    {
-      "code": "admin_cross_site_refused",
-      "status": 403,
-      "title": "Not Sent By The Staff App",
-      "category": "authorization",
-      "categoryTitle": "Authorization",
-      "description": "Changes to the Talkif staff tools are accepted only from the staff app itself. Make the change there."
-    },
-    {
       "code": "session_secret_required",
       "status": 401,
       "title": "Session Secret Required",
