@@ -124,21 +124,3 @@ actions:
       format: int32
       default: 0
       minimum: 0
-
-  # ── Staff-only error codes ───────────────────────────────────────────────
-  # The staff console's error codes are in the backend's ErrorCode enum but are
-  # never sent to API callers. Kept out of the docs and both SDKs here until the
-  # backend stops publishing them (backend-rs#884); delete this block once
-  # production's /openapi.json has no admin_* value.
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_mfa_required')]
-    remove: true
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_edge_identity_required')]
-    remove: true
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_edge_identity_invalid')]
-    remove: true
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_edge_not_staff')]
-    remove: true
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_staff_token_refused')]
-    remove: true
-  - target: $.components.schemas.ErrorCode.enum[?(@ == 'admin_cross_site_refused')]
-    remove: true
