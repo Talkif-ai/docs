@@ -38,7 +38,6 @@
 | `phone_number_missing` | 400 | **Phone Number Missing** — No phone number is associated with this account. Add a phone number before attempting verification. |
 | `phone_verification_code_expired` | 400 | **Phone Verification Code Expired** — The phone verification code has expired (codes are valid for 10 minutes). Request a new verification code. |
 | `phone_verification_code_invalid` | 400 | **Phone Verification Code Invalid** — The phone verification code is incorrect. Check the code and try again, or request a new one. |
-| `phone_verification_code_used` | 400 | **Phone Verification Code Used** — This phone verification code has already been used. Request a new code if you need to verify again. |
 | `phone_verification_refused` | 400 | **Phone Verification Refused** — We can't send a verification code for this request. If you think this is a mistake, contact support@talkif.ai. |
 | `request_blocked` | 400 | **Request Blocked** — This request can't be accepted. If you think this is a mistake, contact support@talkif.ai. |
 | `invalid_credentials` | 401 | **Invalid Credentials** — The email and password combination does not match any account. Double-check your credentials or use the forgot password flow. |
@@ -85,7 +84,10 @@
 | `concurrent_call_limit_exceeded` | 422 | **Concurrent Call Limit Exceeded** — You have reached the maximum number of simultaneous active calls for your account. Wait for active calls to end or upgrade your plan. |
 | `contact_on_dnc_list` | 422 | **Contact On DNC List** — This phone number is on your account's Do Not Call list. Remove it from the DNC list before calling, or skip this contact. |
 | `daily_call_limit_exceeded` | 422 | **Daily Call Limit Exceeded** — Your daily call quota has been exhausted. The limit resets at midnight UTC, or upgrade your plan for higher limits. |
+| `destination_country_not_allowed` | 422 | **Destination Country Not Allowed** — Outbound calls to this country are not turned on for your account. An owner or admin can add the country to the account's destination countries in Settings → Compliance. |
+| `destination_not_allowed` | 422 | **Destination Not Allowed** — This number cannot be called from your account. Premium-rate and toll-fraud ranges are always refused; high-cost destinations and destinations whose price cannot be confirmed open on Talkif phone numbers once your account has made enough payments, or on request to support. |
 | `outside_callable_hours` | 422 | **Outside Callable Hours** — This call was blocked because the recipient's local time is outside legal calling hours (8 AM–9 PM). Schedule the call for an appropriate time. |
+| `spend_cap_reached` | 422 | **Spend Cap Reached** — The call would pass the account's outbound call spend cap for the day or the month (meta.period, meta.capCents, meta.spentCents). Calls that would pass it are refused until the period ends (meta.resetsAt); the account owner can review the caps in billing settings. |
 
 ## Conflict
 
@@ -96,16 +98,18 @@
 | `cannot_delete_has_dependencies` | 409 | **Cannot Delete Has Dependencies** — This resource has dependent resources that must be removed first. Check which resources reference it before deleting. |
 | `conflict` | 409 | **Conflict** — The request conflicts with the current state of the resource. Fetch the latest state and retry. |
 | `contact_phone_already_exists` | 409 | **Contact Phone Already Exists** — A contact with this phone number already exists on this account. Open the existing contact instead, or use a different number. |
+| `email_alias_exists` | 409 | **Email Alias Exists** — An account already uses another spelling of this email address. Sign in with that address, or contact support. |
 | `email_already_exists` | 409 | **Email Already Exists** — An account with this email address already exists. Try logging in instead, or use a different email to register. |
 | `login_pending_deletion` | 409 | **Login Pending Deletion** — Your login is scheduled for deletion. You can still sign in and cancel it; until then you cannot add sign-in methods, workspaces or organizations. `meta.scheduledDeletionAt` says when it runs. |
 | `owns_organization_with_members` | 409 | **Owns Organization With Members** — You own an organization that other people are members of. Transfer ownership or delete the organization before deleting your login. `meta.organizations` lists them. |
-| `phone_already_exists` | 409 | **Phone Already Exists** — An account with this phone number already exists. Try logging in instead, or use a different number. |
+| `phone_already_exists` | 409 | **Phone Already Exists** — This phone number is already on a Talkif account. Use a different number. |
 | `resource_already_exists` | 409 | **Resource Already Exists** — A resource with these properties already exists. Use a different identifier or update the existing resource. |
 
 ## Connectors
 
 | Code | Status | Description |
 | --- | --- | --- |
+| `session_secret_required` | 401 | **Session Secret Required** — This session was registered with a session secret. Send it in the X-Talkif-Session-Secret header with every request for the session, or register again to get a new one. |
 | `already_answered` | 409 | **Already Answered** — This question or task was already answered. Only the first answer counts; nothing more to send. |
 | `expired` | 410 | **Expired** — This question or task can no longer be answered: its lifetime is over and the sender was told it got no answer. |
 
@@ -120,6 +124,7 @@
 | `flow_function_name_exists` | 409 | **Flow Function Name Already Exists** — A flow function with this name already exists in your account. Choose a different name. |
 | `flow_name_already_exists` | 409 | **Flow Name Already Exists** — A flow with this name already exists in your account. Choose a different name. |
 | `flow_version_conflict` | 409 | **Flow Version Conflict** — The flow has been modified since you last loaded it. Fetch the latest version and try again. |
+| `mcp_server_unavailable` | 422 | **MCP Server Unavailable** — Talkif could not list the tools of this MCP server: it could not be reached, did not answer in time, refused the credentials, or speaks a protocol Talkif does not support. The detail says which; check the URL and headers. |
 | `flow_generation_failed` | 502 | **Flow Generation Failed** — The AI could not produce a valid flow from this description. Rephrase the request with a clearer goal, or build the flow manually in the editor. |
 
 ## Integrations
@@ -166,7 +171,11 @@
 
 | Code | Status | Description |
 | --- | --- | --- |
+| `apple_plan_expired` | 400 | **App Store Plan Purchase Expired** — The App Store plan purchase is for a subscription period that is already over. Nothing was added. |
+| `apple_plan_revoked` | 400 | **App Store Plan Purchase Refunded** — Apple refunded or revoked this App Store plan purchase. Nothing was added. |
+| `apple_plan_unknown_product` | 400 | **Unknown App Store Plan Product** — The App Store subscription is not one of the plans sold in the app. Nothing was added. |
 | `apple_transaction_invalid` | 400 | **App Store Purchase Invalid** — The App Store purchase could not be verified, or it is not a Talkif credit pack. No credit was added. |
+| `google_play_purchase_invalid` | 400 | **Google Play Purchase Invalid** — The Google Play purchase could not be confirmed, or it is not a Talkif credit pack. No credit was added. |
 | `payment_method_card_only` | 400 | **Payment Method Card Only** — Only card payment methods are currently supported. Add a credit or debit card to proceed. |
 | `feature_not_available` | 402 | **Feature Not Available** — This feature is not included in your current plan. Upgrade to a higher tier to access it. |
 | `insufficient_balance` | 402 | **Insufficient Balance** — Your account balance is too low for this operation. Add funds from the billing page to continue. |
@@ -174,7 +183,13 @@
 | `payment_required` | 402 | **Payment Required** — This feature requires payment. Add a payment method and ensure your account has sufficient balance. |
 | `subscription_required` | 402 | **Subscription Required** — An active subscription is required for this feature. Upgrade your plan to access it. |
 | `apple_transaction_account_mismatch` | 403 | **App Store Purchase For Another Account** — The App Store purchase was made for a different Talkif account. Select that account and send the purchase again. |
-| `sandbox_purchase_not_allowed` | 403 | **Test Purchase Not Allowed** — Test (sandbox) App Store purchases do not add credit to this account. Buy from the App Store version of the app. |
+| `google_play_purchase_account_mismatch` | 403 | **Google Play Purchase For Another Account** — The Google Play purchase was made for a different Talkif account. Select that account and send the purchase again. |
+| `sandbox_purchase_not_allowed` | 403 | **Test Purchase Not Allowed** — Test purchases do not add credit to this account. Buy from the released version of the app in the App Store or Google Play. |
+| `plan_already_active` | 409 | **Plan Already Active** — The account already has a plan, bought on the website or in the app. Change that plan instead of starting another; an App Store plan is changed in the App Store. |
+| `plan_change_at_renewal` | 409 | **Plan Changes At Renewal** — A yearly plan, and a switch between monthly and yearly billing, change only at the next renewal. Schedule the change for the renewal (`atRenewal: true`); nothing is charged until then. |
+| `plan_managed_by_app_store` | 409 | **Plan Managed In The App Store** — This plan was bought in the iPhone or Mac app and is billed by Apple. Change, cancel or get a refund for it in your Apple account's subscription settings. |
+| `plan_terms_changed` | 409 | **Plan Terms Changed** — The plan terms changed since they were shown. Reload them and agree to the current version. |
+| `plan_terms_required` | 409 | **Plan Terms Required** — Starting a plan needs the plan terms the buyer agreed to. Show the current terms and send their version with the purchase. |
 
 ## Phones
 
@@ -189,8 +204,7 @@
 | `twilio_credentials_required` | 400 | **Twilio Credentials Required** — Twilio account credentials (Account SID and Auth Token) are required for this provider type. Provide them in the request. |
 | `verification_only_for_sip` | 400 | **Verification Only For SIP** — Caller ID verification is only supported for SIP phone numbers. System Twilio numbers are verified automatically. |
 | `phone_number_limit_reached` | 403 | **Phone Number Limit Reached** — The account already holds the maximum number of rented phone numbers (meta.limit). Release a number you no longer need, or contact support to raise the limit. When meta.topUpRaisesLimit is true, adding funds to the balance raises it. |
-| `phone_already_registered` | 409 | **Phone Already Registered** — This phone number is already registered in the system. Use a different number or check existing phone numbers. |
-| `phone_number_in_use` | 409 | **Phone Number In Use** — This phone number is already in use by another user. Use a different phone number. |
+| `phone_already_registered` | 409 | **Phone Already Registered** — This phone number is already registered: on a Talkif account as a number, or as the verified phone of another Talkif user. Use a different number, or sign in to the account that has it. |
 | `cannot_delete_system_provider` | 422 | **Cannot Delete System Provider** — System-managed providers cannot be deleted. Only user-created SIP and BYOC providers can be removed. |
 
 ## Promotions
@@ -254,8 +268,8 @@
 | `offer_expired` | 409 | **Offer Expired** — This call is no longer ringing: it was answered elsewhere, the caller hung up, or it timed out. |
 | `offer_taken` | 409 | **Offer Taken** — This call was already answered. |
 | `offer_taken_self` | 409 | **Offer Taken Self** — You answered this call on another device. |
-| `takeover_unsupported` | 409 | **Takeover Unsupported** — This call does not run through a Talkif call room, so it cannot be listened to or taken over. |
-| `unsupported_kind` | 422 | **Unsupported Kind** — This destination kind is not available yet. Use a phone destination. |
+| `takeover_unsupported` | 409 | **Takeover Unsupported** — This call can't be listened to or taken over: its connection doesn't support it. Other live calls may; contact support if you expected this one to. |
+| `unsupported_kind` | 422 | **Unsupported Kind** — This destination kind can't be created yet. Use `phone`, `available_humans` or `app`. |
 
 ## Validation
 
