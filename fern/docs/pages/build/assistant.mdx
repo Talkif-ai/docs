@@ -21,23 +21,23 @@ Routing is automatic and silent — open the relevant page and ask. Ask for a fl
 
 <AccordionGroup>
   <Accordion title="Flow — design, edit, publish, connect">
-    **Looks up:** your flows and their full definitions, flow functions, variables, templates, available models and voices, phone numbers, available numbers to buy, contacts, the do-not-call list, balance, and — given a URL — your business website.
+    **Looks up:** your flows and their full definitions, flow functions, variables, templates, available models, the voice catalogue (so a request like *"a calm British voice"* gets a real voice), phone numbers, available numbers to buy, contacts, the do-not-call list, balance, and — given a URL — your business website.
 
-    **Proposes:** create a flow, build a complete flow from a description, save a change to a flow, publish a flow; connect or disconnect a number; buy a number; place a call.
+    **Proposes:** create a flow, build a complete flow from a description, save a change to a flow, publish a flow; duplicate a flow, roll it back to an earlier version, archive it, or save it as a template; connect or disconnect a number; buy a number; place a call.
 
     Edits arrive as an artifact with a visual diff — see [Editing existing flows](#editing-existing-flows).
   </Accordion>
   <Accordion title="Analysis — what happened on calls, and alerts">
-    **Looks up:** recent calls with filters, the full record of a call (transcript, status, end reason, cost breakdown), analytics summaries, call outcomes, campaigns and their contacts, your alert rules and incidents, and the notifications you received in this account.
+    **Looks up:** recent calls with filters, the full record of a call (transcript, status, end reason, cost breakdown), analytics summaries, calls and spend per day, call outcomes, the **Needs you** list (what people still have to do after calls), campaigns and their contacts, your alert rules and incidents, and the notifications you received in this account.
 
-    **Proposes:** publish a flow; connect a number to a flow; the [alert actions](#alerts).
+    **Proposes:** publish a flow; connect a number to a flow; place a call; end a call in progress; analyze a call; close or reopen a **Needs you** item; the [alert actions](#alerts).
 
     Typical asks: *"Why did yesterday's campaign have so many `noanswer` results?"*, *"Is anything wrong right now?"*, *"Summarise the last ten calls on the receptionist flow."*
   </Accordion>
   <Accordion title="Outreach — contacts, DNC, campaigns, schedules">
     **Looks up:** contacts, the do-not-call list, campaigns and their contacts, schedules, analytics summaries, balance, flows and numbers.
 
-    **Proposes:** start, pause, resume or cancel a campaign; place a call; connect a number to a flow; build a flow.
+    **Proposes:** create a campaign (as a draft), add contacts to it, start, pause, resume, cancel or restart it; create, pause or resume a schedule; add, edit or delete a contact; add a number to or remove it from the do-not-call list; place a call; connect a number to a flow; build a flow.
   </Accordion>
   <Accordion title="Support — account questions and hand-off">
     **Looks up:** an account snapshot, balance, transaction history, recent calls and call details, alert rules and incidents, and your website.
@@ -45,11 +45,13 @@ Routing is automatic and silent — open the relevant page and ask. Ask for a fl
     **Proposes:** contact support — on confirmation your message is sent to the Talkif team with your account and email attached, and the team follows up by email; publish a flow; connect a number; the [alert actions](#alerts).
   </Accordion>
   <Accordion title="General — everywhere else">
-    Has nearly the full read surface above and can propose most of the same actions: building a flow, publishing, connecting and disconnecting numbers, buying a number, placing a call, running campaigns and the alert actions. Use it from the dashboard, phone-number or billing pages when your question doesn't fit one specialist.
+    Has nearly the full read surface above, plus your invoices, and can propose most of the same actions: building a flow, publishing, connecting and disconnecting numbers, buying or releasing a number, placing, ending or analyzing a call, the **Needs you** list, campaigns, schedules, contacts, the do-not-call list and the alert actions. Use it from the dashboard, phone-number or billing pages when your question doesn't fit one specialist.
   </Accordion>
 </AccordionGroup>
 
-Every specialist can also take you to a page and contact support. Some changes are made on their own page, not from chat: deleting, duplicating, archiving or rolling back a flow; creating a campaign or adding contacts to it; schedules; editing contacts and the do-not-call list; releasing a number. Ask, and the assistant takes you there.
+Every specialist can also take you to a page and contact support. Two changes are made on their own page, not from chat: deleting a flow and deleting a schedule, because both are permanent. The assistant offers to archive the flow or pause the schedule instead.
+
+Each card names the real record — the flow, campaign, contact, number or call as it is in your account, not as the assistant described it. A card for a campaign or schedule shows the actual caller number it will use. A proposal that is missing something the change needs is marked as not valid, with a sentence saying what is missing, instead of offering a button that would fail.
 
 ## Nothing happens without you
 
@@ -62,12 +64,28 @@ Three rules are enforced server-side, not by the prompt:
 |---|---|---|
 | Navigate | Open the campaigns page | None — it just takes you there |
 | Write | Save or publish a flow, connect a number, pause a campaign, create an alert rule | Plain confirm |
-| Spend | Buy a number, place a call | Shows the price before you confirm |
-| Destructive | Delete an alert rule | Heavy warning before you confirm |
+| Spend | Buy a number, place a call, analyze a call | Shows the price, or says it is charged by use, before you confirm |
+| Destructive | Delete an alert rule, delete a contact, release a number | Warning before you confirm. A deleted contact can be restored from **Contacts**; a released number goes back to the carrier and you may not get it back |
 
 - **It works within your role.** The assistant reads only what your role can read and offers only the actions your role can run. Ask for something your role can't do and it tells you who can, instead of offering a card that would fail. Confirmed actions run under your session with your permissions, so a member who can't publish a flow in the dashboard can't publish one through the assistant either.
 
 Adding credit, changing cards and other payment operations are deliberately **not** something the assistant can propose — those stay in the billing pages under your own hands.
+
+## Charts, tables and cards in replies
+
+When an answer is about your data, the assistant can reply with a view instead of plain text: stat tiles, a bar or line chart (for example calls and spend per day, up to 90 days), a table you can sort and page, or a card per call, campaign, flow or contact with a link to it. Every number in a view is read from your account during that reply; the assistant does not type numbers into it.
+
+Each view shows how old its data is. Where it can, it has a refresh button that reads the same data again without asking the assistant. Views stay in the conversation and come back when you reopen it.
+
+A view can also contain a short form and a button — for example, the number to call and the agent to use for a test call. Pressing the button does not run anything: it produces the same confirm card as any other proposal, and you confirm there.
+
+## Stopping and errors
+
+While a reply is being written, the send button becomes **Stop**. Stopping keeps what was already written, marks it *(Stopped)* and ends the reply within about two seconds. You are charged for the work done until then.
+
+A reply keeps running and is saved even if you close the chat or the page, so it is there when you come back. One reply runs at a time per conversation, and up to four at once per account.
+
+If a reply fails, the message says what happened and offers the right next step: **Retry**, **Try again** (wait a moment first), or **New chat** when the conversation can't continue. Anything written before the failure stays on screen. Each error has a reference you can copy and quote to support.
 
 ## Flow builds
 
@@ -110,7 +128,7 @@ If a conversation grows too long for a single turn, the assistant tells you to s
 
 ## Usage & billing
 
-Assistant usage is metered by model token spend and drawn from three sources, in order:
+Assistant usage is metered by model token spend — chat replies, website research, generating a flow from a description and full flow builds all count — and drawn from three sources, in order:
 
 | Tier | What it is |
 |---|---|
@@ -118,7 +136,7 @@ Assistant usage is metered by model token spend and drawn from three sources, in
 | **Bonus credit** | 10% of every real balance top-up is granted as bonus assistant credit, valid for 90 days. Consumed after the monthly allowance, oldest expiry first |
 | **Account balance** | Once the free tiers are exhausted, further usage is billed to your credit balance and appears as **Assistant Usage** in your [transaction history](/account/cost-breakdown) |
 
-The dashboard shows your current tiers, active bonus grants, and the next reset date.
+The dashboard shows your current tiers, active bonus grants, and the next reset date. A failed reply or flow build is not charged; a stopped reply is charged for the work done before you stopped it.
 
 ## Limits
 
@@ -129,5 +147,7 @@ The dashboard shows your current tiers, active bonus grants, and the next reset 
 | Flow build request length | 10–4,000 characters |
 | Concurrent flow builds | 1 per account |
 | Contact-support requests | 5 per person per hour |
+| Replies running at once | 1 per conversation, 4 per account |
+| Per-day trend in a reply | up to 90 days |
 
-When something goes wrong mid-chat, the error message states the specific cause (for example, a conversation that outgrew its context window) and includes a request reference you can quote to support.
+When something goes wrong mid-chat, see [Stopping and errors](#stopping-and-errors).
