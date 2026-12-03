@@ -73,6 +73,10 @@ You can steer it: a flow's **analysis instructions** are appended to the analysi
 
 Not analysed automatically? [`POST /calls/{callId}/analyze`](/api-reference/calls/analyze-call) runs it on demand for any finished call with a transcript — including re-running with a newer model.
 
+## Structured data
+
+Insights are a summary written after the call. When you need exact values instead — a callback number, an order reference — give the agent a [Structured data](/build/structured-data) node: it asks for the fields during the call, checks each against its format, and the call record keeps the latest value of each, marked verified or not. They show on the call's page and in `collectedData` on [`GET /calls/{callId}/details`](/api-reference/calls/get-call-details-full).
+
 ## Next
 
 <CardGroup cols={2}>

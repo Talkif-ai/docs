@@ -1,0 +1,8 @@
+---
+title: "Structured data: agents fill in fields during a call"
+---
+
+{/* versions: api=0.1.424 app=0.1.139 voice=0.0.146 */}
+
+- **Builder**: the **Structured data** node gives an agent a list of fields to fill in during the call, each with a name and a format (free text, phone number, email, address, date, number or a custom pattern). Values are checked, read back to the caller and asked for again when they don't fit. See [Structured data](/build/structured-data).
+- **API**: `GET /calls/{callId}/details` returns `collectedData` — the latest value of each field, with a `verified` flag.

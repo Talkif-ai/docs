@@ -265,6 +265,9 @@ navigation:
           - page: Call your backend
             slug: call-your-backend
             path: docs/pages/build/call-your-backend.mdx
+          - page: Structured data
+            slug: structured-data
+            path: docs/pages/build/structured-data.mdx
           - page: Transfer and end calls
             slug: transfer-and-end-calls
             path: docs/pages/build/transfer-and-end-calls.mdx
