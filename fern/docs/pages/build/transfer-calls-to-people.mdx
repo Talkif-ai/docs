@@ -150,6 +150,16 @@ Some calls can't be transferred. A transfer on such a call fails the same way, s
 
 A call can be offered to people at most **twice**. After that, a further transfer to people fails straight away and the agent carries on, so a caller isn't put through the same ringing again.
 
+## Transcribe after the handoff
+
+The agent stops listening when it leaves the call, so by default the transcript ends at the handoff. To keep the rest of the conversation, turn on **transcribe after transfer** for the flow: set `transcribeAfterTransfer: true` with [`PUT /flows/{flowId}`](/api-reference/flows/update-flow). It is off by default and is set through the API only for now; it applies to the flow's next calls without publishing.
+
+- **Needs recording on.** The rest of the call is transcribed from the call recording after the call ends, so calls that aren't recorded get nothing more.
+- **Only the part after the agent left.** The agent's own transcript covers the call up to the handoff (or, for a warm transfer, the end of the briefing); the added lines start there, with no gap or overlap, and cover up to one hour.
+- **Speakers are labelled "Speaker 1", "Speaker 2".** The recording is one mixed channel, so voices are told apart but not named as caller or colleague.
+- **Arrives a little later.** The lines are appended once the call is finalized, and the call's insights are generated again with them.
+- **Billed per started minute** of the transcribed audio at the speech-to-text rate, as its own line on the call's cost breakdown.
+
 ## Set up a transfer
 
 <Steps>
