@@ -1,0 +1,132 @@
+---
+title: Structured data
+description: Have the agent fill in named fields during a call — a callback number, an order reference, an address — checked against a format, read back to the caller, and saved on the call record.
+---
+
+A transcript tells you everything the caller said, but not in a form your systems can use. If the point of a call is to come away with a callback number, an order reference and a delivery address, you don't want to dig them out of a conversation afterwards, and you don't want a phone number a speech recognizer misheard. Structured data gives the agent a short list of fields to fill in while it talks, checks each value against the format you chose, and saves the result on the call as named values.
+
+## What a field is
+
+A **Structured data** node holds a list of fields. Each field has two things:
+
+- **Name** — what the value is, in plain words ("Callback number", "Order number"). The agent asks for it by this name, and it becomes the field's key on the call record: lower-case letters, digits and `_`, starting with a letter, at most 40 characters (`callback_number`). Two fields on one agent can't share a name.
+- **Format** — how the value is taken down and checked:
+
+<ParamField path="Free text" type="format">
+  Saved as the caller says it, with no check. Use it for anything with no fixed shape: a name, a reason for calling.
+</ParamField>
+<ParamField path="Phone number" type="format">
+  Checked against the call's country and saved in international form, like `+905321234567`.
+</ParamField>
+<ParamField path="Email address" type="format">
+  Checked and saved in lower case.
+</ParamField>
+<ParamField path="Address" type="format">
+  Taken as the caller says it; needs at least two words.
+</ParamField>
+<ParamField path="Date" type="format">
+  Saved as `YYYY-MM-DD`.
+</ParamField>
+<ParamField path="Number" type="format">
+  Digits only.
+</ParamField>
+<ParamField path="Custom format" type="format">
+  Must match a pattern you give, with an optional example (`^ORD-\d{6}$` and `ORD-482913`). Start from a ready-made pattern — a code of letters and digits, a 6-character booking reference, an order number, digits only, a US ZIP code, a UK postcode, a Turkish ID number, an IBAN — or write your own. Patterns use RE2 syntax: look-ahead, look-behind and back-references are refused.
+</ParamField>
+
+For an email address or a custom format you can also switch on **The caller spells it out letter by letter**, for codes that are hard to hear as words.
+
+A Structured data node is attached to one agent, the way a function is. That agent collects the fields; the others don't see them.
+
+## How the agent collects values
+
+The agent gets a tool listing the fields. It asks for each one naturally as the conversation goes and saves a value as soon as the caller gives it — one field at a time, without announcing that it's saving anything. If the caller won't give a value, it doesn't press them.
+
+For a field with a format, the agent reads the value back and gets a clear yes before saving. The value is then checked in code, not by the model:
+
+- **It passes** — it's saved in its normalized form (a phone number in international form, an email in lower case) and marked **verified**.
+- **It fails** — nothing is saved; the agent tells the caller briefly what's wrong and asks again.
+- **It fails twice** — the value is saved as the caller gave it and marked **not verified**, so a call never gets stuck on one field.
+
+If the caller corrects a value later in the call, the newer value replaces the older one. The call record keeps the latest value of each field.
+
+## Verified and plain values
+
+Every saved value carries a `verified` flag, so your code knows how far to trust it:
+
+| `verified` | Meaning |
+|---|---|
+| `true` | Passed its format check; the value is normalized. |
+| `false` | Didn't pass after two tries; saved as the caller gave it. Worth a human look. |
+| `null` | A free-text field — there was no check to pass. |
+
+## Where the values appear
+
+<Tabs>
+  <Tab title="Dashboard">
+    The call's page shows a **Structured data** card with each field and its value, in the order they were collected. A value that didn't pass its check is marked **not verified**.
+  </Tab>
+  <Tab title="API">
+    [`GET /calls/{callId}/details`](/api-reference/calls/get-call-details-full) returns `collectedData`: an object keyed by field name, each entry the latest value for that field.
+
+    ```json title="collectedData"
+    {
+      "collectedData": {
+        "callback_number": { "value": "+905321234567", "verified": true, "nodeId": "main_agent", "collectedAt": 1764720000.5 },
+        "full_name": { "value": "Maria Lopez", "verified": null, "nodeId": "main_agent", "collectedAt": 1764719990.1 }
+      }
+    }
+    ```
+
+    `nodeId` is the agent that took the value; `collectedAt` is Unix time in seconds. A call with no Structured data node has no `collectedData`.
+  </Tab>
+</Tabs>
+
+## Privacy and retention
+
+Collected values are caller data, and they're kept with the call's content: when your account's retention removes a call's transcript, its collected values go with it, and a call whose content has already been removed takes no new values. They're included in your [data export](/account/data-export-and-deletion) and deleted with the account. Collect only what the call needs.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Fields per agent | 20 |
+| Structured data nodes per agent | 1 — put all of an agent's fields in one node |
+| Agents per Structured data node | 1 — add another node for another agent |
+| Field key | lower-case letters, digits and `_`, starts with a letter, at most 40 characters |
+| Custom pattern | 300 characters, RE2 syntax |
+| Free-text value | cut at 500 characters |
+| Failed checks before a value is saved as not verified | 2 |
+
+Publishing checks these; a flow that breaks one is refused with the field that's wrong. See [Test and publish](/build/test-and-publish).
+
+## Setting it up
+
+<Steps>
+  <Step title="Add the node">
+    Drag a **Structured data** node onto the canvas and connect it to the agent that should collect the values, the same way you attach a function.
+  </Step>
+  <Step title="Add the fields">
+    Under **Fields**, add one row per value. Give each a **Name** the agent can ask for, and pick a **Format** — **Free text** if there's nothing to check.
+  </Step>
+  <Step title="Tell the agent when to ask">
+    The node already tells the agent which fields to fill in. Say in the agent's prompt *when* in the conversation to collect them ("once the caller has explained the problem, take a callback number").
+  </Step>
+  <Step title="Test it">
+    Call the flow in the **Flow Tester**, give a wrong value on purpose, then a right one. Open the call afterwards and check the **Structured data** card.
+  </Step>
+  <Step title="Publish">
+    Publish the flow. Calls on the new version collect the fields.
+  </Step>
+</Steps>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Design a conversation" href="/build/design-a-conversation" icon="fa-regular fa-diagram-project">
+    Which agent should own which job.
+  </Card>
+  <Card title="Transcripts and recordings" href="/calls/transcripts-and-recordings" icon="fa-regular fa-file-lines">
+    Everything else a finished call leaves behind.
+  </Card>
+</CardGroup>

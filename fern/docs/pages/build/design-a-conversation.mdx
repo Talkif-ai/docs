@@ -46,6 +46,8 @@ A function is a tool the LLM may call while on that agent. Talkif has three kind
 | **HTTP Request** | Talkif calls *your* endpoint with arguments the LLM extracted from the conversation, and feeds the response back to the model before its next reply. See [Call your backend](/build/call-your-backend). |
 | **Say** | Speaks a fixed line verbatim — a scripted disclaimer, a hold message. Runs as an action around the agent's turn, not by LLM choice. |
 
+To have an agent fill in named values while it talks — a callback number, an order reference — attach a **Structured data** node instead of a function; see [Structured data](/build/structured-data).
+
 Functions are attached per agent. A `lookup_order` function on the Support Agent is invisible to the Booking Agent — which is what you want: the model's tool list stays as short as its prompt.
 
 ## Patterns that work
