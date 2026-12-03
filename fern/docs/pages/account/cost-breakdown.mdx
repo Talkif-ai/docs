@@ -65,6 +65,8 @@ Every balance movement, in order, with balance before and after. Types: `purchas
 
 The same view also lists the call's other charges: post-call analysis, voicemail detection and recording storage.
 
+A call's **cost** — on the call and as `cost` in the API — is everything billed for that call: the conversation, its AI Decisions, post-call analysis, voicemail detection, transfer legs and recording storage, net of refunds. Some of these are billed after the call ends — recording storage only when the recording is deleted or expires — so a call's cost can still grow later. The breakdown's `totalCostUsd` covers the conversation's own services only.
+
 Every line carries the **rate that applied at the time**, so old charges don't change when prices do. A call is billed for the models it actually ran with — the published version that took the call, or the draft you tested — even if you've changed the flow since. If a model in that version has been retired, the call runs on its replacement and is billed for the replacement.
 
 ### AI Decisions

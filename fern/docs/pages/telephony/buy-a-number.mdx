@@ -38,7 +38,7 @@ When a limit stops a purchase, the error says which one: `phone_number_limit_rea
 
 Two rules that surprise people:
 
-- **Until the account's first payment, numbers are paid only from money you've added.** Bonus and promotional credit — including the welcome credit — can't buy or rent a number on an account that has never paid; the purchase is refused as *Not enough balance* (API: `insufficient_balance` — *"Trial and free credit can be used for phone numbers only after your first payment."*). After your first top-up, any credit pays for numbers, in the [usual order](/concepts/credits-and-pricing#kinds-of-balance).
+- **Until the account's first payment, numbers are paid only from money you've added.** Bonus and promotional credit can't buy or rent a number on an account that has never paid; the purchase is refused as *Not enough balance* (API: `insufficient_balance` — *"Trial and free credit can be used for phone numbers only after your first payment."*). After your first top-up, any credit pays for numbers, in the [usual order](/concepts/credits-and-pricing#kinds-of-balance).
 - **Rental renews automatically every 30 days**, from the day of purchase (or from the day the number was reactivated), against the same balance. The number's `monthlyCost` and `billingStatus` are on the record.
 
 ### What happens when rental can't be paid

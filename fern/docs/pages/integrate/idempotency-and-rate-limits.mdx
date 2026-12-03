@@ -29,13 +29,13 @@ Campaigns are idempotent by construction: adding a contact who's already in the 
 
 | Limit | Default | Applies to | On breach |
 |---|---|---|---|
-| **Concurrent calls** | 10 | all calls in flight for the account — inbound, outbound, browser | outbound calls **queue** (HTTP `202`) instead of failing; queue depth 100, then `queue_full` |
-| **Call placements per minute** | 60 | `POST /calls`, campaign and schedule dials combined | `rate_limit_exceeded` — wait and retry |
+| **Concurrent calls** | by [limit level](/reference/limits#limits-grow-with-what-you-pay): 3 before the first payment, 10 after, up to 20 | all calls in flight for the account — inbound, outbound, browser | outbound calls **queue** (HTTP `202`) instead of failing; queue depth 100, then `queue_full` |
+| **Call placements per minute** | by limit level: 20 before the first payment, 60 after, up to 120 | `POST /calls`, campaign and schedule dials combined | `rate_limit_exceeded` — wait and retry |
 | **Assistant prompts** | 10 / minute | dashboard assistant | wait |
 | **MCP tool calls** | 60 / minute, fixed | per API key (per connected app for an app's token), on the [MCP server](/integrate/mcp) | the tool result is an error starting `rate_limit_exceeded`; the endpoint limits above still apply to each tool call |
 | **Authentication endpoints** | small bursts (e.g. 5 login attempts, then 20 per 15 min) | per IP | `429` |
 
-Defaults are per account and can be raised — contact support with your expected peak concurrency. The account's current values are shown in the dashboard's account settings, and [Limits](/reference/limits) explains how the queue prioritises when you're at the ceiling.
+Limits rise with what the account pays, and can be raised further — contact support with your expected peak concurrency. The account's current values are shown under **Billing → Overview → Your limits**, and [Limits](/reference/limits) explains how the queue prioritises when you're at the ceiling.
 
 A limited request gets a `429` with `code: "rate_limit_exceeded"` (or another `4xx` with the error code in the table above) and a JSON error body:
 
