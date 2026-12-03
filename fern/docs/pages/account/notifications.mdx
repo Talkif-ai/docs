@@ -40,7 +40,7 @@ Read notifications are cleaned up after 30 days (warnings and critical ones afte
 | Billing | Phone number released; phone number release held (kept for a lead form) | Owner and admins | ✓ |
 | Calls | Campaign paused by Talkif (low balance, a full call queue, or a provider error — never a pause you made yourself) | Owner and admins | ✓ |
 | Calls | Campaign finished | Owner and admins | — |
-| Calls | New booking / new sale, found by post-call analysis | Owner and admins | — |
+| Calls | After an analysed call, per the flow's [After a call, notify me](#after-a-call) setting: **New booking** / **New sale**, **Action needed**, or **Call summary** | Owner and admins | — |
 | Calls | Call taken by a teammate (a transfer that rang you was answered elsewhere) | The person rung | — |
 | Calls | WhatsApp call rejected | Owner and admins | — |
 | System and alerts | Integration error, such as a Meta lead ads connection that needs attention | Owner and admins | ✓ |
@@ -54,6 +54,18 @@ Every notification lands in the inbox. **Always** means it's emailed even if you
 ### Once per change, not every few minutes
 
 Balance notices are sent once when the balance falls into each level — below your warning amount, below \$2, \$0 — plus one reminder three days after it hits \$0. They re-arm when the balance is back above your warning amount. While auto-recharge is working, the low-balance and below-\$2 notices stay in the inbox; reaching \$0 is always emailed. Auto-recharge failure emails are sent at most once a week while the card keeps failing.
+
+### After a call
+
+When post-call analysis finishes, a call can send **at most one** notification — the first of these that applies:
+
+1. **New booking** or **New sale** — the analysis is fairly sure an appointment was booked or a sale made.
+2. **Action needed** — the call left a high-importance follow-up on [Needs you](/calls/transcripts-and-recordings#needs-you).
+3. **Call summary** — only on flows set to every call.
+
+Each flow chooses with **After a call, notify me** in its settings: **Off** (nothing, not even bookings), **Only when someone must act** (the default: bookings and action needed) or **Every call**. It applies at once, without publishing, and needs call analysis on for the flow.
+
+The text names only the agent ("Front desk" left something for you to do), never the caller, because it can show on a phone's lock screen. A busy agent doesn't buzz your phone for every call: after one push, the next ones for the same agent within 5 minutes go to the inbox only.
 
 ## Your delivery settings
 
@@ -81,6 +93,8 @@ Members can see rules and incidents and acknowledge an incident. Owners and Admi
 ### The rule every account starts with
 
 **Calls are failing** fires when more than 20% of finished calls fail over 15 minutes, with at least 10 calls in that window. It's checked every 5 minutes, is *Critical*, emails the Owner and admins, and resolves after two clean checks. Talkif adds it once the account has placed its first call. It's an ordinary rule: edit it, switch it off or delete it — a deleted one doesn't come back.
+
+Once the account has its first follow-up, Talkif also adds **Important actions waiting**: it fires when a high-importance follow-up has been open for 3 days or more, tells you once, and resolves by itself when those follow-ups are done or dismissed. It's an ordinary rule too.
 
 ### Making a rule
 
@@ -132,6 +146,10 @@ The signing secret is the one that signs all your Talkif webhooks. If the accoun
 The body carries `event`, `deliveryId`, `occurredAt`, `accountId`, a `notification` object (`type`, `category`, `severity`, `title`, `message`) and an `alert` object (`ruleId`, `incidentId`, `metric`, `subjectKey`, `value`, `test`). Verify the signature the same way as for [transfer webhooks](/build/receive-transfers-in-your-app#verify-the-signature).
 
 Answer within 10 seconds. A `5xx`, `408`, `429` or no answer is retried; after 50 failures in a row the endpoint is switched off and shows *Switched off: kept failing*.
+
+#### Call results
+
+An endpoint can also receive every analysed call, without any alert rule: turn on **Send call results** on the endpoint. After each analysed call it gets a `POST` with `Talkif-Event: call.analyzed`, signed the same way. The body carries `event`, `deliveryId`, `occurredAt`, `accountId`, a `call` object (`id`, `direction`, `status`, `flowId`, `flowName`, `contactId`, `fromNumber`, `toNumber`, `durationSecs`, `startedAt`, `endedAt`) and `analysis` — the call's insights: summary, sentiment, intents, topics, action items with their importance, outcome and caller info. A send that fails in a way that is retried (as above) is tried again after 1, 5 and 30 minutes.
 
 ## Emails that are always sent
 

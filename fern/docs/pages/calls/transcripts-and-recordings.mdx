@@ -65,13 +65,30 @@ If analysis is on — account default, overridable per flow — a model reads th
 | **Summary** | Two or three sentences |
 | **Sentiment** | Overall, with confidence |
 | **Intents** and **topics** | What the caller wanted; what came up |
-| **Action items** | Extracted commitments, with completion state |
+| **Action items** | What a person has to do after the call, each with an importance: high, normal or low |
 | **Outcome** | A classification with confidence and a suggested next step |
 | **Caller info** | Name, company, email, role mentioned in the call — used to enrich the contact (empty fields only) |
 
 You can steer it: a flow's **analysis instructions** are appended to the analysis prompt, so a sales flow can ask for "budget and decision timeline" and a support flow for "root cause and whether it was resolved". Analysis is a separate LLM line on the bill.
 
 Not analysed automatically? [`POST /calls/{callId}/analyze`](/api-reference/calls/analyze-call) runs it on demand for any finished call with a transcript — including re-running with a newer model.
+
+## Needs you
+
+Action items inside one call's insights are easy to miss: nobody opens last Tuesday's call to see whether someone promised a callback. So Talkif also keeps every action item as a follow-up you can close, and lists the open ones across all calls on the **Needs you** page in the sidebar. The sidebar entry shows how many are open.
+
+Each follow-up has:
+
+- **Importance** — high, normal or low. The analysis judges it against the flow's analysis instructions, so "call back about a refund" can be high for a support flow and low for a survey.
+- **Status** — open, done or dismissed. **Mark done** when someone did it, **Dismiss** when it doesn't need doing, **Reopen** to bring a closed one back.
+
+The list shows the most important first, then the newest, with who the call was with, the agent, how long ago, and a link to the call. The **Open**, **Done** and **Dismissed** tabs and the importance filter are part of the page address, so going back from a call returns you to the same view.
+
+The first analysis of a call that finds action items sets that call's follow-ups. Running the analysis again changes the insights but not the follow-ups, so nothing you closed comes back reworded. Calls analysed before follow-ups existed have none.
+
+You can also close a follow-up by asking the [assistant](/build/assistant). From your own systems: [list call actions](/api-reference/calls/list-call-actions) (open by default; filter by `status` and `importance`) and [update a call action](/api-reference/calls/update-call-action) with `status` `done`, `dismissed` or `open`.
+
+To be told when a call leaves something for you, see [Notifications](/account/notifications#after-a-call).
 
 ## Structured data
 
