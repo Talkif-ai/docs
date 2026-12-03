@@ -42,7 +42,13 @@ The trade is **language coverage and robustness against price**.
 - **Numbers and names.** The newer conversational models (Deepgram `nova-3-general`, for example) handle spelled names and digit strings noticeably better — relevant for reference numbers, postcodes, dates of birth. Test with your own data.
 - **Telephony audio is 8 kHz.** Every model in the catalogue works with it; the ones that advertise telephony support (xAI, Amazon Transcribe) were tuned on it.
 
-**Settings on the STT nodes** — each takes a **Model** and, where the model supports several, a **Language** (Deepgram, Amazon Transcribe, Cartesia; a language *hint* for ElevenLabs). Soniox and xAI models detect language automatically and expose only the model choice.
+**Settings on the STT nodes** — each takes a **Model** and, where the model supports several, a **Language** (Deepgram, Amazon Transcribe, Cartesia; a language *hint* for ElevenLabs). Soniox and xAI models detect language automatically; xAI exposes only the model choice, and Soniox adds one paid option, below.
+
+### Soniox: share agent replies
+
+Callers often repeat what the agent just said — "was that 4-4-7?", "Mrs Kowalski, yes". A recognizer that only hears the caller has to guess those names and numbers from audio alone. **Share agent replies** on the Soniox node sends the agent's spoken replies to Soniox as text, so it recognizes the names and numbers the agent said when the caller repeats them.
+
+It's off by default and set per flow. The switch appears only on Soniox models that take agent text (`stt-rt-v6` and later); switching the node to a model that doesn't clears it, and publishing a flow that sets it on such a model is refused with `unsupported_parameter`. While it's on, every call of the flow pays a per-minute add-on on top of the Soniox rate; the info icon next to the switch shows the current price, and the [models endpoint](/api-reference/ai-models/list-providers-public) lists it as `pricing.agentTextPerMinuteDisplay` on the models whose `capabilities.agentText` is true. The add-on appears on the call's STT line in its cost breakdown.
 
 ## Choosing TTS
 
