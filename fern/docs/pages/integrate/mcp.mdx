@@ -61,8 +61,11 @@ Two options on the URL narrow the list further:
 |---|---|---|
 | `read_only=true` | only tools that change nothing (every `GET`, plus the Do Not Call check — which still needs `dnc:write`, like the endpoint) | `https://api.talkif.ai/api/v1/mcp?read_only=true` |
 | `toolsets=…` | only the named groups, comma-separated | `…/mcp?toolsets=calls,flows` |
+| `without=…` | every group except the named ones, comma-separated; a group added later is still listed | `…/mcp?without=session_bridge` |
 
-The toolsets are the API Reference sections: `ai_models`, `analytics`, `billing`, `calls`, `campaigns`, `contacts`, `do_not_call`, `errors`, `flow_functions`, `flow_templates`, `flows`, `phone_numbers`, `phone_providers`, `schedules`, `transfers`.
+The toolsets are the API Reference sections: `ai_models`, `analytics`, `billing`, `calls`, `campaigns`, `contacts`, `do_not_call`, `errors`, `flow_functions`, `flow_templates`, `flows`, `phone_numbers`, `phone_providers`, `schedules`, `transfers` — plus `session_bridge`, the [Connectors tools](#connectors-tools). `without=session_bridge` leaves the Connectors tools out of the list and refuses calls to them; `talkif_setup` is always listed.
+
+This server is Talkif's own. To give a voice agent the tools of *your* MCP server, see [MCP servers](/build/mcp-servers).
 
 ### Tools that cost money or reach people
 
@@ -166,6 +169,13 @@ A connected app gets these tools:
 **Results that come later.** A session may answer at once or later. A result that has not arrived is `pending`; check it with `talkif_status`, or wait for it with `talkif_inbox` (`waitSeconds`, a whole number from 0 to 20). Other Connectors tools also show new events under `arrived`, as a preview: it takes nothing, and it may miss an event, so the inbox stays the complete list. An event the inbox returns with `shown: true` was included in an earlier result; act on it if you haven't yet.
 
 **When a session could not answer**, `talkif_send` and `talkif_status` say `failed`, with a `reason` (`no_answer` or `error`) and no answer text. When no answer came in time, the status is `pending` (the session is still working on it) or `unresponsive` (it did not respond); a later answer still arrives as an event. A voice agent on a call says the session couldn't answer, instead of guessing.
+
+**Lead session and away notes.** On a call with your own voice agent whose Connectors step can give tasks, you can speak to all of your sessions at once:
+
+- *"Tell my sessions I'm out until three"* sends one note to all of your **own** sessions — never to a colleague's, also in an organization — and can mark you away (for up to a day; 12 hours when you give no time) or back.
+- *"Make the backend session my lead"* picks one session to answer for all of yours: a question that names no session goes to the lead instead of being offered to every session. You have at most one lead; a new one replaces the old one, and it ends when you switch it off or the session goes offline. `talkif_sessions` shows which session is your lead. An agent can't make itself the lead.
+
+Both work only when Talkif knows the call is yours, and on a key-based connection only in an account where one person takes calls.
 
 **What needs an API key.** Creating or publishing a voice agent, placing calls, campaigns, contacts and phone numbers are API tools. A connected app doesn't get them: [connect with an API key](#connect-with-an-api-key) for those, or hand the job to a session that has one.
 

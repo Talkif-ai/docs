@@ -265,6 +265,9 @@ navigation:
           - page: Call your backend
             slug: call-your-backend
             path: docs/pages/build/call-your-backend.mdx
+          - page: MCP servers
+            slug: mcp-servers
+            path: docs/pages/build/mcp-servers.mdx
           - page: Structured data
             slug: structured-data
             path: docs/pages/build/structured-data.mdx

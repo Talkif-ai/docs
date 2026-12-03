@@ -1,0 +1,106 @@
+---
+title: Use your MCP server's tools
+description: Give an agent the tools of your own remote MCP server — who can add a server, how tools are approved, read tools versus tools that change data, what the agent sees, limits, and what happens when the server changes.
+---
+
+Many teams already expose their systems — an order database, a ticketing tool, internal docs — as a [Model Context Protocol](https://modelcontextprotocol.io) server for their AI tools. Writing an [HTTP function](/build/call-your-backend) for each operation again, just so a voice agent can use it, is duplicate work. Instead, add the MCP server to your Talkif account once, choose which of its tools agents may use, and attach them to an agent: the agent calls them during a phone call the same way it calls any function.
+
+## How it works
+
+An MCP server is added at **account level**, not inside one flow, so every flow in the account can use it. Adding it is a deliberate step, because the server receives what callers say: only an **Owner or Admin** can add, change, approve or remove a server. Members see the servers and can attach the tools an Owner or Admin allowed.
+
+When a server is added, Talkif connects to it, lists its tools and **pins** them: the name, description and parameters the agent will see are the ones the Owner or Admin reviewed, not whatever the server says later. A tool only reaches an agent when three things are true:
+
+1. **It is allowed** on the server. Each tool has an Allow switch on the server's page.
+2. **It is ticked** on an **MCP server** node attached to the agent.
+3. **The flow is published** with it.
+
+Turning a tool's Allow switch off stops it in published flows too; publishing a flow that uses a tool that is not allowed is refused.
+
+### Tools that read and tools that change data
+
+Talkif sorts every tool into one of two kinds, shown as **Reads data** or **Changes data**:
+
+- A tool is a read tool only when the server says so (its `readOnlyHint` is true and it is not marked destructive). An Owner or Admin can also mark a tool as **Reads only** when the server doesn't say so but the tool never changes anything.
+- Every other tool counts as changing data in another system. The agent is told to say in plain words what it is about to do and wait for the caller's clear yes before calling it.
+
+That confirmation is an instruction to the model, not a hard gate. The hard gate is the approval: allow a tool that changes data only if you are comfortable with the agent using it on a call.
+
+### What is allowed at first
+
+When a server is first added, read tools whose text passed Talkif's check are allowed straight away, unless earlier calls to the same server address showed the tool is too slow for a live call. Tools that change data, flagged tools and slow tools stay off until an Owner or Admin allows them. You can change the selection in the **Choose tools** step before the server is saved.
+
+### Checking tool text
+
+A tool's description is text the model reads, so a server could hide instructions in it aimed at your agent. When tools are listed, Talkif removes invisible characters (zero-width and direction controls, for example) from tool titles and descriptions, and flags text that looks like instructions to the agent. A flagged tool shows a warning and is never allowed by default. The check catches known patterns; it is not a guarantee — read a tool before you allow it.
+
+### What the agent gets back
+
+The agent receives the tool's text result, plus its structured result when the server gives one. Images, audio and other resources are named but not passed on. Every result is marked to the model as data from an outside service, not as instructions to follow. If a call fails, the agent gets a short explanation instead and can tell the caller.
+
+### When the server changes
+
+The pinned tools don't change by themselves. **Refresh** on the server lists its tools again and shows what was **Added**, **Removed** and **Changed**, and the flows that use the server. An approval stays only on a tool that is still there and exactly the same; new and changed tools stay off until you allow them — read tools too. Published flows keep the tool text they were published with until you publish them again.
+
+## Requirements and limits
+
+| | |
+|---|---|
+| **Server URL** | `https://` only, reachable from the public internet. No user name or password in the URL (put credentials in a header) and no `#fragment` |
+| **Transport** | MCP over HTTP; both the newest stateless protocol and older session-based servers work |
+| **Authentication** | Up to 20 headers sent with every request to the server, each value at most 4,096 bytes. Values are stored encrypted and never shown again; the server page shows only the header names |
+| **Servers per account** | 20 |
+| **Tools per server** | 200 are kept; tools beyond that, or with an input schema Talkif can't pass to the model, are listed as not available with the reason |
+| **Tools per MCP server node** | 50 |
+| **Time per tool call** | 8 seconds |
+| **Tool calls per phone call** | 40 across all MCP servers |
+| **Result passed to the model** | up to 16 KB of text, and up to 16 KB of structured content |
+
+Tool names are what the model sees: characters other than letters, digits, `_` and `-` become `_`, and names are cut to 64 characters. A tool may not take a name Talkif reserves for its own functions (`end_call`, for example). Tool descriptions longer than 4,000 characters are cut.
+
+If a server fails five calls within a minute, Talkif stops calling it for 30 seconds and the agent is told the tool is unavailable, so callers don't wait on a server that is down.
+
+## What if…
+
+<AccordionGroup>
+  <Accordion title="The test connection fails" defaultOpen>
+    The message says why. An authentication failure means the header value is wrong. *Unreachable* means the address can't be reached from the internet — a server on a private network or behind a VPN won't work. A server that does not speak a supported MCP version over HTTP is refused. Nothing is stored until the test succeeds.
+  </Accordion>
+  <Accordion title="A tool I need isn't on the node">
+    Only tools an Owner or Admin allowed can be ticked. Ask one to open the server under **Developer → Integrations → MCP servers** and turn on its Allow switch.
+  </Accordion>
+  <Accordion title="A tool shows as no longer on the server">
+    A refresh found that the server dropped it. Untick it on the node and publish again.
+  </Accordion>
+  <Accordion title="The agent asks the caller before using a tool that only reads">
+    The server doesn't mark the tool as read-only. An Owner or Admin can mark it **Reads only** on the server's page; publish the flow again afterwards.
+  </Accordion>
+</AccordionGroup>
+
+## Add a server and use it
+
+<Steps>
+  <Step title="Add the server">
+    As an Owner or Admin, go to **Developer → Integrations → MCP servers** and choose **Add MCP server**. Give it a name, enter the **Server URL** and the headers it needs (an `Authorization` row is there to start with), then choose **Test connection**.
+  </Step>
+  <Step title="Choose its tools">
+    The test shows the protocol, the number of tools and the response time. Choose **Choose tools**, review each tool and its warnings, change which ones are allowed, then choose **Add server**.
+  </Step>
+  <Step title="Attach it to an agent">
+    In the flow editor, add an **MCP server** node and connect it to the agent. Pick the server and tick the tools this agent may use. To use tools of several servers, add one node per server.
+  </Step>
+  <Step title="Publish and test">
+    [Test and publish](/build/test-and-publish) the flow. Describe in the agent's prompt when to use the tools, the same way as for [functions](/build/call-your-backend).
+  </Step>
+</Steps>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Call your backend" href="/build/call-your-backend" icon="fa-regular fa-code">
+    HTTP functions for endpoints that are not behind an MCP server.
+  </Card>
+  <Card title="Talkif's own MCP server" href="/integrate/mcp" icon="fa-regular fa-robot">
+    The other direction: your AI tools acting on your Talkif account.
+  </Card>
+</CardGroup>
