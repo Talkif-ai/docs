@@ -377,6 +377,9 @@ navigation:
           - page: Credits and payment
             slug: credits-and-payment
             path: docs/pages/account/credits-and-payment.mdx
+          - page: Plans
+            slug: plans
+            path: docs/pages/account/plans.mdx
           - page: Cost breakdown
             slug: cost-breakdown
             path: docs/pages/account/cost-breakdown.mdx
