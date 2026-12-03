@@ -6,3 +6,6 @@ title: "Structured data: agents fill in fields during a call"
 
 - **Builder**: the **Structured data** node gives an agent a list of fields to fill in during the call, each with a name and a format (free text, phone number, email, address, date, number or a custom pattern). Values are checked, read back to the caller and asked for again when they don't fit. See [Structured data](/build/structured-data).
 - **API**: `GET /calls/{callId}/details` returns `collectedData` — the latest value of each field, with a `verified` flag.
+- **Builder**: agents with a function, MCP tool or connector tool now tell the caller in one short sentence what they're doing before a slow lookup, on by default from the next publish. See [Call your backend](/build/call-your-backend#the-agent-speaks-before-a-slow-call).
+- **API**: `GET /transfers/members/stats` counts how your team handled transferred calls today, over 7 or 30 days: offered, answered, declined, missed, median answer time, listen-ins and take-overs. See [Transfer calls to people](/build/transfer-calls-to-people#managing-tags-and-hours-by-api).
+- **Calls**: transcript lines of a colleague on a transferred call carry their name in `speakerName`, and post-call insights never read a colleague's words as the caller's. See [Transcripts and recordings](/calls/transcripts-and-recordings#transcript).

@@ -7,7 +7,7 @@ A call ends and Talkif hands you five things about it. Together they answer the 
 
 ## Transcript
 
-Every turn, with who spoke and when. Available the moment the call ends — and while it's running, live, turn by turn. When a call is [transferred to a person](/build/transfer-calls-to-people), the transcript keeps going and shows the caller, the agent and the person, each labelled. Alongside it, the call record counts the turns the caller cut off — a quick read on whether the agent was talking too long.
+Every turn, with who spoke and when. Available the moment the call ends — and while it's running, live, turn by turn. When a call is [transferred to a person](/build/transfer-calls-to-people), the transcript keeps going and shows the caller, the agent and the person, each labelled. Each line has a `speaker`: `ai` for the agent, `human` for the caller, and `colleague` for the person the call was transferred to or the teammate who took it. A colleague line carries their name in `speakerName` when the call knows it — the phone destination's name, or the teammate who answered — and a caller line carries the contact's name. Post-call insights never take the caller's details from a colleague's line, so a colleague introducing themselves can't overwrite the contact's name. Alongside it, the call record counts the turns the caller cut off — a quick read on whether the agent was talking too long.
 
 [`GET /calls/{callId}/transcript`](/api-reference/calls/get-call-transcript). History is searchable by contact name or phone number, and filterable by status, direction, source, flow, campaign and date.
 
