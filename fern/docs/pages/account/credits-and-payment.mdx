@@ -55,7 +55,7 @@ The balance simply doesn't change; nothing is charged twice, and Talkif doesn't 
 Talkif issues an invoice through Stripe for every card payment once it has succeeded: a top-up, an auto-recharge and each plan payment. An invoice records the payment and the credit it added; it isn't a statement of usage — that's [Cost breakdown](/account/cost-breakdown). Invoices show no tax.
 
 - A **personal account**'s invoices are made out to the Owner's name and email address.
-- An **organization**'s invoices are made out to the organization: its name and email address (the Owner's if it has none) and, where Talkif has them on file, its address, tax ID and registration number. An invoice shows the details held when it was issued.
+- An **organization**'s invoices are made out to the organization: its name and email address (the Owner's if it has none) and, where Talkif has them on file, its address, tax ID and registration number. An invoice shows the details held when it was issued. The Owner or an Admin sets them under **Settings → Account**: edit the organization and fill in **Invoice details**.
 - Payments made before invoicing started in November 2026 have no invoice, and neither do purchases through Apple — Apple bills those.
 
 **Billing → Invoices** lists them with date, number, status and amount, and links to view each one online or download it as a PDF. The API returns the same list: [`GET /billing/invoices`](/api-reference/billing/list-invoices).
