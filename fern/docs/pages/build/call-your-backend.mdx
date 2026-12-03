@@ -108,6 +108,12 @@ A response is a success if the status is 200–399. The body is passed to the mo
 | Argument fails schema validation | the request isn't sent; the model gets the validation error | Tighten the description ("date as YYYY-MM-DD") so the model formats correctly the first time |
 | `onNull: reject` | nothing — the tool isn't offered | Give the agent an alternative path when the function is absent |
 
+## The agent speaks before a slow call
+
+A lookup can take a few seconds, and silence on a phone line sounds like a dropped call. So an agent with a function, an MCP tool or a connector tool tells the caller in one short sentence what it is doing — *"Let me check that for you"* — in the language of the conversation, and calls the tool in the same reply. Instant steps (moving to another agent, ending the call, transfers) get no announcement, and an agent with only those is unchanged.
+
+This is on by default and is added to the agent's own instructions when the flow is published, so flows published earlier change on their next publish. To turn it off for an agent, set `speakBeforeTools: false` on the agent node in the flow definition.
+
 Every invocation is recorded on the call: function name, duration, status. It's visible in the call's detail view and counts toward the call's function metrics.
 
 ## Next
