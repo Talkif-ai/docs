@@ -265,6 +265,9 @@ navigation:
           - page: Call your backend
             slug: call-your-backend
             path: docs/pages/build/call-your-backend.mdx
+          - page: MCP servers
+            slug: mcp-servers
+            path: docs/pages/build/mcp-servers.mdx
           - page: Structured data
             slug: structured-data
             path: docs/pages/build/structured-data.mdx
@@ -377,6 +380,9 @@ navigation:
           - page: Credits and payment
             slug: credits-and-payment
             path: docs/pages/account/credits-and-payment.mdx
+          - page: Plans
+            slug: plans
+            path: docs/pages/account/plans.mdx
           - page: Cost breakdown
             slug: cost-breakdown
             path: docs/pages/account/cost-breakdown.mdx

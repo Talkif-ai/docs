@@ -3,9 +3,9 @@ title: Credits and pricing
 description: How Talkif charges — what a call costs and why, the kinds of balance and the order they're spent in, what happens at zero, and a worked example.
 ---
 
-Talkif is prepaid and usage-based. You keep a USD balance; every call, phone number and post-call analysis takes what it costs from that balance, itemised. There are no plans to pick and no per-seat fees — the price of a call is the sum of the resources it used, at the rates for the providers *you* chose in the flow.
+Talkif is prepaid and usage-based. You keep a USD balance; every call, phone number and post-call analysis takes what it costs from that balance, itemised. There are no per-seat fees, and [plans](/account/plans) are optional — the price of a call is the sum of the resources it used, at the rates for the providers *you* chose in the flow.
 
-This page explains the model. Topping up, cards and auto-recharge are in [Credits and payment](/account/credits-and-payment); reading a bill is in [Cost breakdown](/account/cost-breakdown).
+This page explains the model. Plans, the free first month and the launch offer are in [Plans](/account/plans); topping up, cards and auto-recharge are in [Credits and payment](/account/credits-and-payment); reading a bill is in [Cost breakdown](/account/cost-breakdown).
 
 ## What a call costs
 
@@ -58,7 +58,7 @@ Your balance is made of *buckets*, and which bucket pays for what is the part th
   Credits from a promotion, usually with an expiry date. Spent **first**.
 </ParamField>
 <ParamField path="bonus" type="never expires">
-  The welcome credit, referral rewards and similar. Spent **second**.
+  Referral rewards, the welcome credit older accounts received, and similar. Spent **second**.
 </ParamField>
 <ParamField path="purchased" type="never expires">
   Money you paid. Spent **last**, so it's never wasted while expiring credit exists.
@@ -67,9 +67,9 @@ Your balance is made of *buckets*, and which bucket pays for what is the part th
 Two rules sit on top of the order:
 
 1. **Calls and analysis can be paid from any bucket.** Expiring buckets go first so you lose as little as possible.
-2. **Until the account's first payment, phone numbers are paid only from purchased balance.** Bonus and promotional credit — including the welcome credit — can't buy or rent a number on an account that has never paid. After the first payment (a card top-up or auto-recharge that wasn't refunded, with no open or lost dispute on the account), every bucket pays for numbers too, in the usual order. This is why a new account with only its welcome credit can build and test but must top up before buying a line.
+2. **Until the account's first payment, phone numbers are paid only from purchased balance.** Bonus and promotional credit can't buy or rent a number on an account that has never paid. After the first payment (a card top-up or auto-recharge that wasn't refunded, with no open or lost dispute on the account), every bucket pays for numbers too, in the usual order. One exception: credit from a plan's [free first month](/account/plans#the-free-first-month) can pay for one number.
 
-The **welcome credit** is \$5.00 of bonus balance for accounts created by signing up with an email address. It arrives when you verify your phone number.
+The **welcome credit** — \$5.00 of bonus balance that accounts signing up with an email address received on verifying their phone — is currently not given to new accounts. New customers can start the Starter plan with a [free first month](/account/plans#the-free-first-month) instead; its credit is promotional and expires with the month.
 
 `GET /billing/balance` reports `available`, `purchasedBalance`, `bonusBalance` and the `earliestExpiration` across buckets.
 
@@ -78,14 +78,15 @@ The **welcome credit** is \$5.00 of bonus balance for accounts created by signin
 Talkif checks your balance **once per call, before it starts** — and never again during it.
 
 - To start any call (inbound, outbound, browser test) the account must be active and have at least **\$1.00** of balance, after anything it owes. Below that: outbound requests fail with `insufficient_balance`, inbound calls are answered busy, campaigns and schedules hold.
-- Once a call is running it is **never cut off for money**. It's metered to the end and settled as one charge, even if that takes the balance negative.
+- An **outbound phone call** also has to fit next to the calls already running. Talkif estimates what the account's running calls, and calls that ended but aren't billed yet, will cost, and the balance left after that estimate must cover the larger of \$1.00 and the new call's first few minutes at its destination's rate. Otherwise the call is refused with `insufficient_balance`; the refusal says how much the call needs and how much is held for calls in progress.
+- A running call is metered to the end and settled as one charge, which can take the balance a little negative. While calls run, Talkif keeps estimating their cost: when the balance after that estimate drops below zero, auto-recharge (if it's on) is triggered straight away rather than after the calls end; when it drops below minus the account's **debt allowance**, every running call of the account is ended, with end reason `balance_depleted`. The allowance grows with your [limit level](/reference/limits#limits-grow-with-what-you-pay); **Billing → Overview → Your limits** shows yours ("Calls can finish up to … below zero").
 - A negative balance is a debt: your next top-up pays it off first. Note that `available` in `GET /billing/balance` shows new credit without subtracting that debt — the \$1.00 check does subtract it.
 - If the balance ends at or below zero and **auto-recharge is off**, the account is **suspended**: no new calls until a top-up brings it positive. The dashboard, billing and your data stay fully accessible — suspension only blocks spending. A top-up reactivates the account automatically.
 - With **auto-recharge on**, the account isn't suspended: the shortfall triggers a charge to your card for your configured amount. If that charge fails, new calls wait until the balance is back above \$1.00 — see [Credits and payment](/account/credits-and-payment#auto-recharge).
 
 ## A worked example
 
-You sign up with your email, verify your phone and get the **\$5.00 welcome credit** (bonus). Then you add **\$50.00** by card (purchased) — the account's first payment.
+Your account has **\$5.00 of bonus credit** — a referral reward, say. Then you add **\$50.00** by card (purchased) — the account's first payment.
 
 ```text
 Purchased   $50.00
@@ -131,7 +132,7 @@ Available   $55.00
     Bonus hits \$0.00; the next call spends from purchased. Nothing else changes — you don't notice the bucket switch.
   </Step>
   <Step title="A long campaign runs the balance to –$0.80">
-    Auto-recharge is off. The last call was admitted with \$1.10 available, ran long, and settled at \$1.90. A running call is always billed to the end, so the balance goes negative and the account is **suspended**: existing calls finish normally, the queue holds.
+    Auto-recharge is off. The last call was admitted with \$1.10 available, ran long, and settled at \$1.90. The \$0.80 shortfall is within the account's debt allowance, so the call ran to its end and the balance goes negative and the account is **suspended**: existing calls finish normally, the queue holds.
 
     ```text
     Balance      $1.10  −  $1.90   =  −$0.80   → suspended

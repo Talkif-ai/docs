@@ -10,14 +10,40 @@ Defaults apply to every account unless raised. The ones that matter operationall
 
 | Limit | Default | At the ceiling |
 |---|---|---|
-| Concurrent calls per account (inbound + outbound + browser) | **10** | outbound calls queue (HTTP `202`); inbound calls beyond capacity are refused |
+| Concurrent calls per account (inbound + outbound + browser) | by [limit level](#limits-grow-with-what-you-pay): **3** before the first payment, **10** after | outbound calls queue (HTTP `202`); inbound calls beyond capacity are refused |
 | Queue depth | **100** | new outbound calls refused with `queue_full` |
-| Call placements per minute | **60** | refused with `rate_limit_exceeded` |
-| Minimum balance to start a call | **$1.00** | refused with `insufficient_balance`; inbound answered busy |
-| Maximum single-call telephony charge | $500 | the charge is rejected for review rather than billed — an anti-fraud backstop |
-| Per-flow maximum call length | off by default; 30 s – 4 h when set | agent says goodbye and hangs up |
+| Call placements per minute | by limit level: **20** before the first payment, **60** after | refused with `rate_limit_exceeded` |
+| Outbound calls per day (UTC) | by limit level: **300** before the first payment, **10,000** after | direct calls refused with `daily_call_limit_exceeded`; queued scheduled and campaign calls wait until just after 00:00 UTC |
+| Outbound spend per UTC day and month | by limit level; the Owner can set lower caps | refused with `spend_cap_reached` — see [Outbound spend caps](/account/credits-and-payment#outbound-spend-caps) |
+| Minimum balance to start a call | **\$1.00**; an outbound call also needs its first minutes covered after the calls still running | refused with `insufficient_balance`; inbound answered busy |
+| Running calls past the debt allowance | by limit level, shown under **Billing → Overview → Your limits** | every running call of the account is ended (`balance_depleted`) |
+| Maximum single-call telephony charge | \$500 | the charge is rejected for review rather than billed — an anti-fraud backstop |
+| Maximum call length | **60 minutes** unless the flow sets its own (30 s – 4 h) | agent says goodbye and hangs up |
 
-The account's current values are visible in the dashboard's account settings.
+The account's current values are visible in the dashboard, under **Billing → Overview → Your limits**.
+
+## Limits grow with what you pay
+
+Limits follow the money paid to the account — top-ups, auto-recharge, [plan](/account/plans) payments and App Store purchases alike — so pay as you go never gets less than a plan for the same money. Promotional credit, such as a free month's, doesn't count.
+
+| Level | Reached by | Calls at once | New calls per minute | Outbound calls per day | Talkif numbers |
+|---|---|---|---|---|---|
+| Before the first payment | — | 3 | 20 | 300 | 2 |
+| Paid | any payment, for as long as it stands | 10 | 60 | 10,000 | 10 |
+| \$50 | \$50 paid in the last 30 days | 15 | 90 | 15,000 | 15 |
+| \$100 | \$100 paid in the last 30 days | 20 | 120 | 25,000 | 25 |
+
+A refunded payment, or an open or lost dispute, takes the account back to the level before the first payment. An active plan keeps the level its payment reached until its next renewal. Higher levels also raise the outbound spend caps and the debt allowance. **Your limits** shows the account's level, what it was paid in the last 30 days and what the next level takes; a limit support set for the account wins over the level. The same table is published in [`GET /pricing`](/api-reference/billing/get-public-pricing) as `limitLevels`.
+
+## Outbound destinations
+
+Outbound calls, on every provider, are checked before they're created and again before a queued call is dialed:
+
+- **Premium-rate, shared-cost and toll-fraud ranges** are always refused (`destination_not_allowed`).
+- **Destination countries.** The number's country must be on the account's list. Until an Owner or Admin chooses one, the list is a default made of the countries of the account's own numbers, of its Owners' verified phones and of every country it called in the last 90 days. That default is fixed the first time an outbound call is checked — countries added later aren't included by themselves; **Use default list** builds it again. A number whose country can't be told is refused. Refused with `destination_country_not_allowed`; change the list under **Settings → Compliance → Destination countries**. An empty list turns outbound calls off.
+- **High-cost destinations from Talkif numbers.** Calls to destinations above a per-minute rate, or whose price can't be confirmed, open once the account has made enough payments, or on request to support (`destination_not_allowed`). Your own SIP trunk, Twilio account and WhatsApp are billed by your carrier and aren't rate-checked.
+
+Campaign contacts refused this way are skipped with the reason.
 
 ## Queue behaviour
 
@@ -66,7 +92,7 @@ Queue entries expire — a direct call after **60 s**, a scheduled call after **
 
 | Limit | Value |
 |---|---|
-| Talkif numbers an account can hold | 2 before the first payment, 10 after; can be raised per account by support |
+| Talkif numbers an account can hold | by [limit level](#limits-grow-with-what-you-pay): 2 before the first payment, 10 after, up to 25; can be raised per account by support |
 | Number purchases | 5 in any 24 hours (rolling), released numbers included |
 | Rental cycle | 30 days |
 | Unpaid rental: grace before suspension | 7 days from the renewal date |

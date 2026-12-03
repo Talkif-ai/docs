@@ -3,7 +3,7 @@ title: Credits and payment
 description: Adding money to your balance, cards, auto-recharge and how it retries, and what to do when a payment fails.
 ---
 
-Talkif is prepaid: you add money, calls draw it down. This page is the mechanics of adding it and keeping it topped up. How the balance is *spent* — buckets, the $1.00 admission minimum, what happens at zero — is in [Credits and pricing](/concepts/credits-and-pricing); if you haven't read that, the rules below will feel arbitrary.
+Talkif is prepaid: you add money, calls draw it down. This page is the mechanics of adding it, keeping it topped up and capping what outbound calls can spend. A [plan](/account/plans) tops up automatically every month instead. How the balance is *spent* — buckets, the $1.00 admission minimum, what happens at zero — is in [Credits and pricing](/concepts/credits-and-pricing); if you haven't read that, the rules below will feel arbitrary.
 
 Everything on this page is done by the account **Owner**. Admins and Members see the balance and the charges, but can't pay.
 
@@ -17,7 +17,7 @@ Your first payment also lifts the limits that apply to new accounts: free credit
 
 ## Payment methods
 
-Cards are handled by Stripe; Talkif stores only a reference and the card's last digits. **Billing → Payment Methods** lets you add cards, label them ("Corporate Visa"), and choose a **default** — the one used for manual top-ups by default and for auto-recharge. 3-D Secure is supported for cards that require it.
+Cards are handled by Stripe; Talkif stores only a reference and the card's last digits. Apple Pay and Google Pay work in the card form where your browser offers them. **Billing → Payment Methods** lets you add cards, label them ("Corporate Visa"), and choose a **default** — the one used for manual top-ups by default and for auto-recharge. 3-D Secure is supported for cards that require it.
 
 ## Auto-recharge
 
@@ -42,13 +42,42 @@ A recharge starts when a charge — a call, a number's rental — takes the bala
     A failed recharge is retried **1 day** later, then **3 days** after the next failure, then **5 days** after that — four attempts in all. Later charges can start a new attempt too, at most once an hour and at most **5 times in 24 hours**, so a broken card can't be hammered. If the bank asks for 3-D Secure, auto-recharge can't complete it for you: it stops and you're notified to top up by hand. You get an email when a recharge fails and when it stops trying.
   </Accordion>
   <Accordion title="Auto-recharge and suspension">
-    While auto-recharge is switched on, the account is **never suspended** for a negative balance — the recharge is expected to cover it. Calls still need \$1.00 of balance to start, so if the card keeps failing, new calls and campaigns are refused until a recharge succeeds or you top up by hand. Keep an eye on the **Auto-recharge failed** email.
+    While auto-recharge is switched on, the account is **never suspended** for a negative balance — the recharge is expected to cover it. While calls run, a recharge is triggered as soon as their estimated cost would take the balance below zero, not only after they end. Calls still need \$1.00 of balance to start, so if the card keeps failing, new calls and campaigns are refused until a recharge succeeds or you top up by hand, and running calls are ended once the balance passes the debt allowance (see [Admission, overdraft and suspension](/concepts/credits-and-pricing#admission-overdraft-and-suspension)). Keep an eye on the **Auto-recharge failed** email.
   </Accordion>
 </AccordionGroup>
 
 ## When a manual payment fails
 
 The balance simply doesn't change; nothing is charged twice, and Talkif doesn't retry the payment for you. **Add Funds** shows the reason. Common causes: a card limit, 3-D Secure not completed, a bank blocking an unfamiliar merchant. Try again with the same card after the bank clears it, or use another.
+
+## Invoices
+
+Talkif issues an invoice through Stripe for every card payment once it has succeeded: a top-up, an auto-recharge and each plan payment. An invoice records the payment and the credit it added; it isn't a statement of usage — that's [Cost breakdown](/account/cost-breakdown). Invoices show no tax.
+
+- A **personal account**'s invoices are made out to the Owner's name and email address.
+- An **organization**'s invoices are made out to the organization: its name and email address (the Owner's if it has none) and, where Talkif has them on file, its address, tax ID and registration number. An invoice shows the details held when it was issued.
+- Payments made before invoicing started in November 2026 have no invoice, and neither do purchases through Apple — Apple bills those.
+
+**Billing → Invoices** lists them with date, number, status and amount, and links to view each one online or download it as a PDF. The API returns the same list: [`GET /billing/invoices`](/api-reference/billing/list-invoices).
+
+## Outbound spend caps
+
+A leaked API key or a runaway campaign shouldn't be able to spend without limit. Every account therefore has a **daily** and a **monthly** cap on what its outbound phone calls can spend, counted in UTC (the day from 00:00, the month from the 1st). Spend is what outbound calls were billed in the period — the call itself, its AI Decisions and voicemail detection, net of refunds — plus an estimate for outbound calls still running or not billed yet.
+
+- A new outbound call starts only if that spend plus the call's estimated first minutes stays within both caps. Otherwise it's refused with `spend_cap_reached`, which says which cap, the amount counted and when it resets. Calls already running aren't affected, and a cheaper call may still fit.
+- Campaigns held by a cap show why and when they dial again, and resume on their own when the period resets.
+- The first refusal of each cap and period sends an *Outbound calls held by your spend cap* notification.
+
+The caps come from your [limit level](/reference/limits#limits-grow-with-what-you-pay), so they rise with what you pay. The Owner can set either cap **lower**, never higher; **0** stops all outbound calls until you raise it. To go above your level's caps, pay more or contact support.
+
+<Steps>
+  <Step title="Review the caps">
+    **Billing → Overview → Outbound spend caps** shows each cap, what's counted against it so far and when it resets.
+  </Step>
+  <Step title="Lower a cap">
+    As the Owner, enter an amount up to the limit shown, or return it to the account's limit.
+  </Step>
+</Steps>
 
 ## Disputes
 

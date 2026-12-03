@@ -55,11 +55,11 @@ Each silence escalates: the first checks are short nudges the model composes to 
 
 ## Safety net 2: maximum call length
 
-A hard ceiling on a call's duration, measured from answer. When reached, the agent speaks a goodbye and hangs up regardless of where the conversation is. **Off by default** — the right limit is yours to choose.
+A hard ceiling on a call's duration, measured from answer. When reached, the agent speaks a goodbye and hangs up regardless of where the conversation is. A flow that doesn't set its own cap gets the platform default of **60 minutes**; set your own to choose a shorter or longer limit (up to 4 h).
 
 | Setting | Default | Range |
 |---|---|---|
-| **Enabled** | off | — |
+| **Enabled** | off (the 60-minute platform cap applies) | — |
 | **Seconds** | 600 | 30 – 14,400 (4 h) |
 | **End message** | built-in | ≤ 1000 chars; empty string = hang up silently |
 
