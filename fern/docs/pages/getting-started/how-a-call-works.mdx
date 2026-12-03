@@ -104,7 +104,25 @@ Throughout, the transcript, the recording and the running cost are updated live;
 
 When either side hangs up, the record reaches a terminal `status` and is finalized:
 
-- **End reason** — `endReason` on the call record says *why* it ended: `caller_hangup`, `agent_completed`, `no_answer`, `busy`, `canceled`, `agent_timeout`, `agent_error`, `telephony_error`, `transferred` when the agent handed the call to a person and it ended after that, or `balance_depleted` for an inbound call refused at the balance gate. Set once; the first cause wins.
+- **End reason** — `endReason` on the call record says *why* it ended. Set once; the first cause wins.
+
+  | `endReason` | Meaning |
+  |---|---|
+  | `caller_hangup` | The caller hung up. |
+  | `agent_completed` | The agent finished the conversation normally. |
+  | `transferred` | The agent handed the call to a person, and it ended after that. |
+  | `no_answer` | The person called did not answer (outbound). |
+  | `busy` | The line was busy. |
+  | `canceled` | The call was canceled before it was answered. |
+  | `agent_unavailable` | No agent was free to take the call, so it was not connected. |
+  | `agent_timeout` | The agent did not connect in time. |
+  | `agent_error` | The agent hit an error during the call. |
+  | `agent_crashed` | The agent stopped in the middle of the call. |
+  | `media_timeout` | No audio arrived from the caller for 60 seconds on an answered call, so the agent ended it. |
+  | `max_duration` | The call reached the longest a call may run, and the agent ended it. |
+  | `telephony_error` | The carrier or phone network failed the call. |
+  | `balance_depleted` | The balance ran out: an inbound call refused at the balance gate, or a running call ended past the [debt allowance](/concepts/credits-and-pricing#admission-overdraft-and-suspension). |
+  | `reconciled` | The call was stuck without a clean end, and Talkif closed it. |
 - **Transcript** — every turn with speaker and timing. On the call page, or [`GET /calls/{callId}/transcript`](/api-reference/calls/get-call-transcript).
 - **Recording** — whether calls are recorded is an account setting, overridable per number. [`GET /calls/{callId}/recording`](/api-reference/calls/get-call-recording) returns a short-lived signed link.
 - **Cost breakdown** — one line item per resource (telephony seconds, STT seconds, LLM tokens in and out, TTS characters, and **AI Decisions**: the small model calls made during the call, such as telling when the caller has finished), each priced and totalled in USD. [`GET /billing/costs/calls/{callId}`](/api-reference/billing/get-billing-call-cost-breakdown).
