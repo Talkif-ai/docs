@@ -125,6 +125,7 @@
 | `flow_name_already_exists` | 409 | **Flow Name Already Exists** — A flow with this name already exists in your account. Choose a different name. |
 | `flow_version_conflict` | 409 | **Flow Version Conflict** — The flow has been modified since you last loaded it. Fetch the latest version and try again. |
 | `mcp_server_unavailable` | 422 | **MCP Server Unavailable** — Talkif could not list the tools of this MCP server: it could not be reached, did not answer in time, refused the credentials, or speaks a protocol Talkif does not support. The detail says which; check the URL and headers. |
+| `mcp_tool_try_limited` | 429 | **MCP Tool Try Limited** — Trying MCP tools is limited to one at a time and 10 per minute per account. Wait for the running try to finish, or for meta.retryAfterSecs, then try again. |
 | `flow_generation_failed` | 502 | **Flow Generation Failed** — The AI could not produce a valid flow from this description. Rephrase the request with a clearer goal, or build the flow manually in the editor. |
 
 ## Integrations
@@ -224,6 +225,7 @@
 | Code | Status | Description |
 | --- | --- | --- |
 | `assistant_quota_exceeded` | 429 | **Assistant Quota Exceeded** — Your assistant usage allowance for this period is exhausted. It resets at meta.resetsAt; topping up your balance also earns extra assistant allowance. |
+| `daily_budget_reached` | 429 | **Daily Budget Reached** — This public call key has reached its daily spending limit. A call counts toward the UTC day it ends on. New calls through the key are refused until the next UTC day begins; other keys are not affected. |
 | `phone_purchase_rate_limited` | 429 | **Phone Purchase Rate Limited** — Too many phone numbers were bought in the last 24 hours (meta.limit, released numbers included). Try again after meta.retryAfterSecs seconds. |
 | `queue_full` | 429 | **Queue Full** — The call queue has reached maximum capacity. Wait for active calls to complete before queuing more. |
 | `rate_limit_exceeded` | 429 | **Rate Limit Exceeded** — Too many requests. Wait for the duration specified in meta.retryAfterSecs before retrying. |

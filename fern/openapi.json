@@ -10965,7 +10965,7 @@
             }
           },
           "429": {
-            "description": "`rate_limit_exceeded`, `concurrent_call_limit_exceeded`",
+            "description": "`rate_limit_exceeded`, `concurrent_call_limit_exceeded`, `daily_budget_reached`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14858,6 +14858,14 @@
                 "description": "Deprecated. Older definitions may still carry the prompt in this\nwrapper; new definitions put it inline in `agentPrompt`."
               }
             ]
+          },
+          "speakBeforeTools": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Speak before using tools. When on, the agent tells the caller in one\nshort sentence what it is doing before a tool that looks something up\nor takes time (webhooks, MCP tools, connectors), so the line is not\nsilent. Instant steps (moving to another agent, ending the call) are\nnot announced. Default: on. Set `false` to turn it off.",
+            "example": true
           },
           "systemPrompt": {
             "type": [
@@ -20661,6 +20669,7 @@
           "invalid_state_transition",
           "unprocessable_entity",
           "rate_limit_exceeded",
+          "daily_budget_reached",
           "queue_full",
           "assistant_quota_exceeded",
           "phone_purchase_rate_limited",
@@ -20705,6 +20714,7 @@
           "flow_function_name_exists",
           "flow_function_not_found",
           "mcp_server_unavailable",
+          "mcp_tool_try_limited",
           "flow_generation_failed",
           "payment_method_card_only",
           "apple_transaction_invalid",
