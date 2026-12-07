@@ -1,0 +1,13 @@
+---
+title: MCP server node holds several servers
+---
+
+{/* versions: api=0.1.427 app=0.1.142 voice=0.0.152 */}
+
+- **Builder**: an **MCP server** node can now connect several of your remote MCP servers at once. Tools that clash by name keep a stable, distinct name, each server has its own tool timeout (1–15 s), and **Try** shows a read-only tool's answer and how long it took. See [MCP servers](/build/mcp-servers).
+- **Builder**: the assistant can now also delete a flow or a recurring schedule you ask it to remove, with the usual confirm before anything runs. See [Assistant](/build/assistant).
+- **Builder**: a newly generated agent avoids repeating itself, reads back a misheard word as what it most likely was, and resolves relative days ("next Tuesday") into an explicit date instead of guessing. See [Assistant](/build/assistant).
+- **API**: calls made through an embedded web widget now have a daily spend cap per publishable key; admission answers `daily_budget_reached` once a key's day is spent. See [Browser SDK](/sdks/browser).
+- **Billing**: set your organization's invoice address, tax ID and registration number under **Settings → Account → Invoice details**; new invoices pick them up. See [Invoices](/account/credits-and-payment#invoices).
+- **Billing**: a call's LLM cost now comes from everything the model reported for the whole conversation, including turns that only ran a tool, instead of estimating from the transcript. See [Cost breakdown](/account/cost-breakdown).
+- **Calls**: agents check sooner whether a silent caller is still there before nudging them again, so fewer "are you still there?" prompts land on someone who was about to speak.
