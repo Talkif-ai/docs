@@ -10965,7 +10965,7 @@
             }
           },
           "429": {
-            "description": "`rate_limit_exceeded`, `concurrent_call_limit_exceeded`",
+            "description": "`rate_limit_exceeded`, `concurrent_call_limit_exceeded`, `daily_budget_reached`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14859,6 +14859,14 @@
               }
             ]
           },
+          "speakBeforeTools": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Speak before using tools. When on, the agent tells the caller in one\nshort sentence what it is doing before a tool that looks something up\nor takes time (webhooks, MCP tools, connectors), so the line is not\nsilent. Instant steps (moving to another agent, ending the call) are\nnot announced. Default: on. Set `false` to turn it off.",
+            "example": true
+          },
           "systemPrompt": {
             "type": [
               "string",
@@ -15711,6 +15719,54 @@
           "analyzed"
         ]
       },
+      "CallCarrierResponse": {
+        "type": "object",
+        "description": "The carrier's answer as the account's own API shows it.",
+        "required": [
+          "sipCode"
+        ],
+        "properties": {
+          "q850Cause": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The ITU-T Q.850 release cause the carrier attached (0 to 127), when it\nsent one. For example 17 is user busy, 34 is no circuit available.",
+            "example": 17
+          },
+          "reasonPhrase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier's own wording for that code, when it sent one.",
+            "example": "User Busy"
+          },
+          "ringing": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether the carrier signalled that the destination phone was ringing\nbefore it gave its final answer. A refusal without ringing means the\ncarrier turned the call away before it reached the person."
+          },
+          "sipCode": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The SIP status code the phone carrier answered the call attempt with,\nfor example 486 (busy or refused), 480 (unavailable), 503 (carrier\ncongested) or 603 (declined).",
+            "example": 486
+          },
+          "timeToReplyMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Milliseconds from sending the call attempt to the carrier's final\nanswer.",
+            "example": 820
+          }
+        }
+      },
       "CallCostBreakdownResponse": {
         "type": "object",
         "description": "Individual call cost breakdown response",
@@ -15944,6 +16000,17 @@
             ],
             "format": "uuid",
             "description": "Campaign ID if the call is part of a bulk campaign"
+          },
+          "carrier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CallCarrierResponse",
+                "description": "What the phone carrier answered when the call was placed. Present only\nfor outgoing calls dialled through a SIP phone number connection once\nthe carrier has answered the attempt (including when it refused it).\nUse it to tell a refused call from a person who was really busy: a\nrefusal with `ringing: false` and a very short `timeToReplyMs` was\nturned away by the carrier before it reached the person."
+              }
+            ]
           },
           "collectedData": {
             "type": [
@@ -16287,6 +16354,7 @@
           "busy",
           "no_answer",
           "rejected",
+          "carrier_rejected",
           "canceled",
           "timeout",
           "unknown",
@@ -19382,7 +19450,7 @@
           },
           "totalCostUsd": {
             "type": "string",
-            "description": "Total of the services in this breakdown, in USD (string for decimal\nprecision): the conversation itself. The call's `cost` also includes\nwhat is billed for the call on its own (voicemail detection, AI\ndecisions, transfer legs, analysis, recording storage).",
+            "description": "Total billed for this call so far, in USD (string for decimal\nprecision): the sum of `services`. It covers the conversation and what\nis billed for the call on its own (voicemail detection, AI decisions,\ntransfer legs, analysis, recording storage), so it matches the call's\n`cost` once every charge for the call has been billed.",
             "example": "0.053200"
           }
         }
@@ -20661,6 +20729,7 @@
           "invalid_state_transition",
           "unprocessable_entity",
           "rate_limit_exceeded",
+          "daily_budget_reached",
           "queue_full",
           "assistant_quota_exceeded",
           "phone_purchase_rate_limited",
@@ -20705,6 +20774,7 @@
           "flow_function_name_exists",
           "flow_function_not_found",
           "mcp_server_unavailable",
+          "mcp_tool_try_limited",
           "flow_generation_failed",
           "payment_method_card_only",
           "apple_transaction_invalid",
@@ -25884,7 +25954,7 @@
           },
           "service": {
             "type": "string",
-            "description": "Service category: \"llm\", \"stt\", \"tts\", \"telephony\", \"infrastructure\", or \"function_call\"",
+            "description": "Service category: \"llm\" (conversation), \"stt\", \"tts\", \"telephony\",\n\"infrastructure\", \"function_call\", \"ai_decision\" (in-call decisions such\nas interruption handling and turn ending), \"llm_classification\"\n(voicemail detection), \"llm_analysis\" (post-call analysis) or\n\"recording_storage\". New values may be added; show unknown ones as-is.",
             "example": "llm"
           },
           "telephonyRate": {

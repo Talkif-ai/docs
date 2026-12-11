@@ -3632,10 +3632,10 @@
             ]
           },
           "pricing": {
-            "inputPer1mTokensMicrocents": 4000000,
-            "outputPer1mTokensMicrocents": 20000000,
-            "inputPer1mTokensDisplay": "$4.00",
-            "outputPer1mTokensDisplay": "$20.00"
+            "inputPer1mTokensMicrocents": 5000000,
+            "outputPer1mTokensMicrocents": 30000000,
+            "inputPer1mTokensDisplay": "$5.00",
+            "outputPer1mTokensDisplay": "$30.00"
           }
         },
         {
