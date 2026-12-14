@@ -53,7 +53,7 @@ The same table is in the dashboard, under **Team → Roles & permissions**, with
 
 ### Who changes roles
 
-Only the **Owner** changes a member's role, between Admin, Member and Agent, in the **Role** column of **Team → Members**. Nobody is made Owner by a role change — ownership is [transferred](#transferring-ownership). Admins invite people with any of the three roles but can't change a role afterwards.
+Only the **Owner** changes a member's role, between Admin, Member and Agent, in the **Role** column of **Team → Members**. Nobody is made Owner by a role change — ownership is [transferred](#transferring-ownership). Admins invite people as Member or Agent; only the Owner can invite someone as Admin. Admins can't change a role afterwards.
 
 ### Some actions need a verified Owner
 
@@ -85,10 +85,12 @@ You set your own availability from the status button in the dashboard's top bar,
 
 <Steps>
   <Step title="Team → Invite">
-    In **Invite to the team**, enter their email and choose **Admin**, **Member** or **Agent** (no one is invited as Owner — ownership is transferred, not granted). Optionally add a title and department for the member list. The person must already have a Talkif login with that email.
+    In **Invite to the team**, enter their email and choose **Member** or **Agent** — the Owner can also choose **Admin** (no one is invited as Owner — ownership is transferred, not granted). Optionally add a title and department for the member list. You can invite any email address, whether or not that person already uses Talkif.
   </Step>
   <Step title="They accept">
-    An email carries the invitation, and it also appears in their notifications when they next sign in. Until then it's listed under **Team → Invitations**, where an Owner or Admin can **Resend** or **Cancel** it. One invitation can be resent 3 times in 24 hours.
+    An email carries the invitation, and it also appears in their notifications when they next sign in. Someone new to Talkif follows the link to sign up with the invited email address; once they verify it, the invitation is waiting for them to accept. Until then it's listed under **Team → Invitations**, where an Owner or Admin can **Resend** or **Cancel** it. One invitation can be resent 3 times in 24 hours.
+
+    An invitation expires 7 days after it was sent. Resending it sends the email again and starts a new 7 days; an expired invitation can't be accepted, so ask the team to resend it.
   </Step>
   <Step title="They switch to the account">
     Accepting adds the organization's account to their account switcher. Their personal account, if any, is untouched.
