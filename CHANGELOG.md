@@ -2,6 +2,11 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-14
+
+### Changed
+- Members and roles: invitations go to any email address — someone new signs up with it and the invitation waits for them once the address is verified; Admins invite Members and Agents, only the Owner also invites Admins; an invitation expires after 7 days and resending it starts a new 7 days.
+
 ## 2026-11-13
 
 ### Added
