@@ -569,6 +569,14 @@
       "description": "Too many requests. Wait for the duration specified in meta.retryAfterSecs before retrying."
     },
     {
+      "code": "daily_budget_reached",
+      "status": 429,
+      "title": "Daily Budget Reached",
+      "category": "rate_limiting",
+      "categoryTitle": "Rate Limiting",
+      "description": "This public call key has reached its daily spending limit. A call counts toward the UTC day it ends on. New calls through the key are refused until the next UTC day begins; other keys are not affected."
+    },
+    {
       "code": "queue_full",
       "status": 429,
       "title": "Queue Full",
@@ -919,6 +927,14 @@
       "category": "flows",
       "categoryTitle": "Flows",
       "description": "Talkif could not list the tools of this MCP server: it could not be reached, did not answer in time, refused the credentials, or speaks a protocol Talkif does not support. The detail says which; check the URL and headers."
+    },
+    {
+      "code": "mcp_tool_try_limited",
+      "status": 429,
+      "title": "MCP Tool Try Limited",
+      "category": "flows",
+      "categoryTitle": "Flows",
+      "description": "Trying MCP tools is limited to one at a time and 10 per minute per account. Wait for the running try to finish, or for meta.retryAfterSecs, then try again."
     },
     {
       "code": "flow_generation_failed",
