@@ -34,6 +34,12 @@ A **Say** node speaks fixed text verbatim, without the model — a legal disclai
 
 Use Say for lines that must not vary. Use the prompt for everything else — a scripted greeting sounds scripted.
 
+## Pauses: Wait
+
+A **Wait** node pauses the call for a set time, without the model — for example a short beat after a disclaimer, or a moment before the agent speaks once the call connects. Like Say, it attaches to an agent as a **pre-action** or a **post-action**, and an agent's actions run in the order they are attached, so a Wait between two Say nodes puts a gap between the two lines.
+
+Set the duration on the node, from 1 to 30 seconds. A wait can't be longer than 30 seconds during a call.
+
 ## Safety net 1: silence handling
 
 When the caller goes quiet after the agent finishes speaking, the agent checks in — *"Are you still there?"* — and if silence continues, says a fixed goodbye and hangs up. **On by default** for every flow.
