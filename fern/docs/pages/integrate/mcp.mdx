@@ -184,7 +184,7 @@ Both work only when Talkif knows the call is yours, and on a key-based connectio
 **Developer → Integrations → Connected apps** lists the apps connected to the account, with when each was connected and last used. Members see the apps they connected; owners and admins see everyone's.
 
 - **Disconnect** revokes the app at once: its tokens stop working and it has to be connected again. Owners and admins can disconnect anyone's app.
-- Only the person who connected an app can rename it or, in an organization, choose who else can reach it.
+- Only the person who connected an app can rename it, choose whether it may **hand tasks** to their sessions and whether it may **ring their phone**, or, in an organization, choose who else can reach it. Apps connected before these two choices existed keep both.
 - Changing or resetting your password, and signing out everywhere, disconnects all your apps.
 - An app also stops working when its person leaves the account or the account is scheduled for deletion.
 
@@ -206,7 +206,7 @@ The rules a client must follow:
 - **Public clients only.** Register with `token_endpoint_auth_method: "none"`; there is no client secret. Grant types `authorization_code` and `refresh_token`, response type `code`.
 - **PKCE with `S256`** on every authorization request. Plain PKCE and requests without a challenge are refused.
 - **Redirect URIs** are matched exactly: `https://` with a real host name, or `http://localhost` / `127.0.0.1` / `[::1]` with a port. No fragments, no user info, at most 5 per client.
-- **Scope** is `talkif`, the only one; omitting `scope` asks for it. `resource`, when sent, must be `https://api.talkif.ai/api/v1/mcp`.
+- **Scopes.** `talkif` is the base: list sessions, ask questions, read the app's own inbox and status, answer and review. Two capabilities are separate: `talkif:tasks` hands tasks to the person's sessions (`talkif_send` with kind `tell`), and `talkif:ring` rings the person's phone (`talkif_call_me`). Ask for the ones your app needs, space-separated; omitting `scope` asks for `talkif` only, and an unknown scope is refused with `invalid_scope`. What you ask for is a hint: the person ticks which capabilities the app gets on the consent page and can change them later. A tool the grant lacks answers with a 403 that tells the person where to allow it. `resource`, when sent, must be `https://api.talkif.ai/api/v1/mcp`.
 - The authorization response carries `iss` (RFC 9207), so a client can check which server answered.
 - `client_name` is what the consent page shows. It may not contain "Talkif".
 
