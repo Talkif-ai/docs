@@ -1868,7 +1868,7 @@
             }
           },
           "400": {
-            "description": "`validation_failed`, `bad_request`",
+            "description": "`validation_failed`, `bad_request`, `flow_not_published`: the flow has no published version",
             "content": {
               "application/json": {
                 "schema": {
@@ -20656,7 +20656,7 @@
       },
       "ErrorCode": {
         "type": "string",
-        "description": "Machine-readable error code for programmatic error handling\n\nAll codes use `snake_case` format. Use the `code` field in error responses\nto handle specific error conditions in your application.\n\nError categories by HTTP status:\n\n- **Authentication** (401): `invalid_credentials`, `token_expired`, `token_invalid`, `token_missing`\n- **Authorization** (403): `account_suspended`, `account_access_denied`, `forbidden`\n- **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`\n- **Payment** (402): `insufficient_balance`, `payment_required`, `payment_failed`\n- **Conflicts** (409): `email_already_exists`, `phone_already_exists`, `conflict`\n- **Not Found** (404): `not_found`, `resource_not_found`, `schedule_not_found`\n- **Business Rules** (422): `concurrent_call_limit_exceeded`, `flow_not_published`, `invalid_state_transition`\n- **Rate Limiting** (429): `rate_limit_exceeded`, `queue_full`\n- **Server** (5xx): `internal_error`, `service_unavailable`, `service_error`",
+        "description": "Machine-readable error code for programmatic error handling\n\nAll codes use `snake_case` format. Use the `code` field in error responses\nto handle specific error conditions in your application.\n\nError categories by HTTP status:\n\n- **Authentication** (401): `invalid_credentials`, `token_expired`, `token_invalid`, `token_missing`\n- **Authorization** (403): `account_suspended`, `account_access_denied`, `forbidden`\n- **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`, `flow_not_published`\n- **Payment** (402): `insufficient_balance`, `payment_required`, `payment_failed`\n- **Conflicts** (409): `email_already_exists`, `phone_already_exists`, `conflict`\n- **Not Found** (404): `not_found`, `resource_not_found`, `schedule_not_found`\n- **Business Rules** (422): `concurrent_call_limit_exceeded`, `invalid_state_transition`\n- **Rate Limiting** (429): `rate_limit_exceeded`, `queue_full`\n- **Server** (5xx): `internal_error`, `service_unavailable`, `service_error`",
         "enum": [
           "invalid_credentials",
           "email_already_exists",
