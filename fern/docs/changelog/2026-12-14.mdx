@@ -1,0 +1,18 @@
+---
+title: Live calls survive platform deploys
+---
+
+{/* versions: api=0.1.436 app=0.1.148 voice=0.0.155 */}
+
+- **Calls**: a call already in progress during a platform deployment now finishes normally — previously an update could cut a live call off mid-conversation.
+- **Calls**: outbound calls a carrier refuses outright, before the destination phone even rings, now get their own `carrier_rejected` outcome. After 5 refusals in a row from one of your numbers within 10 minutes, Talkif pauses campaign and scheduled dialling from that number for 30 minutes and notifies the account's owner and admins, instead of continuing to redial into the failure. See [How a call works](/getting-started/how-a-call-works).
+- **Telephony**: outbound calls placed over your own SIP trunk now return the carrier's own answer on a call's details — its SIP status code, reason phrase, Q.850 cause and whether the destination was signalled as ringing — so you can tell a real busy signal from the carrier refusing the call before it reached anyone. See [Bring your own SIP trunk](/telephony/bring-your-own-sip-trunk).
+- **Builder**: fixed a flow's **Wait** action keeping the call from starting at all. A wait now pauses for the configured duration, capped at 30 seconds, as expected.
+- **Builder**: flows built by the assistant or from a template now avoid repeating themselves when asked the same thing twice, make a sensible guess at a word speech recognition misheard instead of flagging it, and work out the exact date for "today", "tomorrow" or "next Monday" before calling a tool rather than relying on the tool's own default period. See [Assistant](/build/assistant).
+- **Builder**: the short line an agent says before a slow tool call now matches the flow's own language and always leads straight into the actual call — fixed cases where it stayed in the wrong language or promised a lookup it didn't follow through on. See [Call your backend](/build/call-your-backend#the-agent-speaks-before-a-slow-call).
+- **Builder**: fixed a **Structured data** field waiting on a value spelled out letter by letter so it could cut the caller off mid-spelling. See [Structured data](/build/structured-data).
+- **Builder**: fixed agents sometimes greeting in English even when the flow's voice and speech recognition were set to another language.
+- **MCP server**: one **MCP server** node can now hold several servers at once, with stable tool names when two servers offer a tool of the same name. Each tool shows its typical response speed, and you can try any tool a server marks as read-only before using it on a live call. The per-server reply timeout (1–15 seconds) is now a setting instead of fixed. See [MCP servers](/build/mcp-servers).
+- **Integrations**: approving a connected app now lets you choose separately whether it may hand tasks to your sessions and whether it may call you, instead of granting both at once. Existing connections keep what they already had. Also fixed: pinging a teammate's connected session no longer shares that call's transcript with you. See [Connected apps](/integrate/mcp#connected-apps).
+- **API**: a publishable key's daily spend cap on embedded web calls now answers with its own `daily_budget_reached` error instead of a generic refusal. See [Browser SDK (web calls)](/sdks/browser).
+- **Billing**: organizations can now have a tax ID and a company registration number on file, printed on invoices. See [Organizations](/account/organizations).
