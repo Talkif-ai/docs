@@ -39,13 +39,13 @@ Functions live at account level — **Flow Functions** in the flow editor's tool
     The **name** is the tool name the model sees (`check_availability`, `create_ticket`). The **description** is when to use it, written for the model: *"Check whether a specific date and time is available for a hygiene appointment. Call this before offering any slot to the caller."* One to three sentences; include the precondition.
   </Accordion>
   <Accordion title="Request: method, URL, and three parameter locations">
-    `method` is `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. `url` is fully qualified and may contain `{placeholders}`.
+    `method` is `GET`, `POST`, `PUT`, `PATCH` or `DELETE`. `url` is fully qualified (`http` or `https`, with a host, no `user:password@`, at most 2,048 characters) and may contain `{placeholders}` in its path only. The host is fixed when you save the function, so a value filled in during a call can never change where the request goes.
 
     Parameters are declared in three independent JSON Schema objects — `pathParams`, `queryParams`, `body` — and a name may appear in only one of them:
 
     | Location | Types allowed | Notes |
     |---|---|---|
-    | `pathParams` | string, number, integer, boolean (optional `enum`) | Every `{placeholder}` in the URL needs a matching property, and vice versa. Values are percent-encoded — a caller can't inject path segments |
+    | `pathParams` | string, number, integer, boolean (optional `enum`) | Every `{placeholder}` in the URL needs a matching property, and vice versa. Values are percent-encoded — a caller can't inject path segments, and a value of `.` or `..` is refused |
     | `queryParams` | same primitives | Appended as `?key=value` |
     | `body` | primitives plus `array` (with `items`) and `object` (with `properties`), nested to depth 5 | Sent as JSON. `GET` and `HEAD` send no body |
 
