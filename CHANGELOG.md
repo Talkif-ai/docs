@@ -2,6 +2,17 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-20
+
+### Added
+- Build: the **Wait** pre/post action (a 1–30 second pause on an agent, `{type: "wait", config: {durationMs}}`), next to Say, and its publish check.
+
+### Changed
+- Call your backend: URL `{placeholders}` are allowed in the path only; a function URL must be http/https with a host, no `user:password@`, at most 2,048 characters; a `.` or `..` path value is refused at call time.
+- MCP server: the three OAuth scopes (`talkif`, `talkif:tasks`, `talkif:ring`); the person chooses the task and ring capabilities at consent and under Connected apps. The page previously said `talkif` was the only scope.
+- API reference synced from backend 0.1.438: error codes `daily_budget_reached` and `mcp_tool_try_limited`, the call's carrier response (`CallCarrierResponse`), `speakBeforeTools` on agents, `gpt-5.6-sol` price, Soniox `stt-rt-v5` retired from the model list.
+- Product changelog page 2026-12-14 published.
+
 ## 2026-12-14
 
 ### Changed
