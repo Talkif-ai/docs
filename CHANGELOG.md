@@ -5,6 +5,7 @@ Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 ## 2026-12-20
 
 ### Added
+- CI: a check that fails when an internal service name appears in a tracked file.
 - Build: the **Wait** pre/post action (a 1–30 second pause on an agent, `{type: "wait", config: {durationMs}}`), next to Say, and its publish check.
 
 ### Changed
