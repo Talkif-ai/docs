@@ -22,6 +22,19 @@ A contact is more than a phone number to dial. It's the context an agent gets ab
 
 Everything here is available to prompts at call time — see [Write prompts](/build/write-prompts#dynamic-prompts). A contact without a value simply renders that variable empty, which is why prompts should use `default` and `#ifExists`.
 
+## Changing a contact
+
+Edit any field with **Edit** on the contact's page. Notes can be changed right in the contact's panel. A contact has one note text: saving replaces it, so add to what is there instead of writing over it.
+
+Through [`PUT /contacts/{contactId}`](/api-reference/contacts/update-contact), send only the fields that change:
+
+| You send | What happens |
+|---|---|
+| Nothing for a field, or `null` | It stays as it is |
+| A value | It replaces the stored one. Lists (`tags`, `interests`, `secondaryPhones`) and `address` are replaced as a whole |
+| `""` for `email`, `company`, `occupation`, `notes` or `timezone` | The field is cleared |
+| `[]` for a list | The list is emptied |
+
 ## Where contacts come from
 
 - **You create them** — one at a time in **Contacts**, or [`POST /contacts`](/api-reference/contacts/create-contact).
