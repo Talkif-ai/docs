@@ -4,6 +4,10 @@ Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
 ## 2026-12-23
 
+### Fixed
+- Cost breakdown, credits and pricing, how a call works: a call's language model is its own `llm_usage` charge, not a line of `call_usage`; added the `post_transfer_transcription` charge type; `totalCostUsd` is the sum of everything billed for the call.
+- API reference: `GET /billing/charges` filters are `chargeType`, `startDate` and `endDate`.
+
 ### Changed
 - Limits, outbound destinations: until the account's first payment, a call only goes to the country of the number it's made from (`destination_country_not_allowed`, `meta.reason` = `first_payment_required`).
 - Webhooks: a new section says what the signature does not cover. Only the timestamp and body are signed, not the method, URL, path or query values, so functions that change something should take their arguments in the body. The allowlist page said the signature proves the whole request is intact.

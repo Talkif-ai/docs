@@ -97,28 +97,32 @@
           {
             "name": "limit",
             "in": "query",
-            "description": "Page size (max 100)",
+            "description": "Maximum number of items to return (default: 20, max: 100)",
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int64"
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
             }
           },
           {
             "name": "offset",
             "in": "query",
-            "description": "Page offset",
+            "description": "Number of items to skip (default: 0)",
             "required": false,
             "schema": {
               "type": "integer",
-              "format": "int64",
-              "default": 0
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
             }
           },
           {
-            "name": "charge_type",
+            "name": "chargeType",
             "in": "query",
-            "description": "Filter by charge type",
+            "description": "Only charges of this type",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/ChargeTypeDb"
@@ -127,29 +131,33 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Filter by status",
+            "description": "Only charges with this status",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/ChargeStatus"
             }
           },
           {
-            "name": "start_date",
+            "name": "startDate",
             "in": "query",
-            "description": "Filter from date (inclusive)",
+            "description": "Only charges created at or after this timestamp",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-01-01T00:00:00Z"
           },
           {
-            "name": "end_date",
+            "name": "endDate",
             "in": "query",
-            "description": "Filter to date (inclusive)",
+            "description": "Only charges created at or before this timestamp",
             "required": false,
             "schema": {
-              "type": "string"
-            }
+              "type": "string",
+              "format": "date-time"
+            },
+            "example": "2026-01-31T23:59:59Z"
           }
         ],
         "responses": {

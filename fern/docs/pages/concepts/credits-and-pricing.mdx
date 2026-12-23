@@ -79,7 +79,7 @@ Talkif checks your balance **once per call, before it starts** — and never aga
 
 - To start any call (inbound, outbound, browser test) the account must be active and have at least **\$1.00** of balance, after anything it owes. Below that: outbound requests fail with `insufficient_balance`, inbound calls are answered busy, campaigns and schedules hold.
 - An **outbound phone call** also has to fit next to the calls already running. Talkif estimates what the account's running calls, and calls that ended but aren't billed yet, will cost, and the balance left after that estimate must cover the larger of \$1.00 and the new call's first few minutes at its destination's rate. Otherwise the call is refused with `insufficient_balance`; the refusal says how much the call needs and how much is held for calls in progress.
-- A running call is metered to the end and settled as one charge, which can take the balance a little negative. While calls run, Talkif keeps estimating their cost: when the balance after that estimate drops below zero, auto-recharge (if it's on) is triggered straight away rather than after the calls end; when it drops below minus the account's **debt allowance**, every running call of the account is ended, with end reason `balance_depleted`. The allowance grows with your [limit level](/reference/limits#limits-grow-with-what-you-pay); **Billing → Overview → Your limits** shows yours ("Calls can finish up to … below zero").
+- A running call is metered to the end and settled when it ends — one charge for the call, one for its language model and one for its AI Decisions — which can take the balance a little negative. While calls run, Talkif keeps estimating their cost: when the balance after that estimate drops below zero, auto-recharge (if it's on) is triggered straight away rather than after the calls end; when it drops below minus the account's **debt allowance**, every running call of the account is ended, with end reason `balance_depleted`. The allowance grows with your [limit level](/reference/limits#limits-grow-with-what-you-pay); **Billing → Overview → Your limits** shows yours ("Calls can finish up to … below zero").
 - A negative balance is a debt: your next top-up pays it off first. Note that `available` in `GET /billing/balance` shows new credit without subtracting that debt — the \$1.00 check does subtract it.
 - If the balance ends at or below zero and **auto-recharge is off**, the account is **suspended**: no new calls until a top-up brings it positive. The dashboard, billing and your data stay fully accessible — suspension only blocks spending. A top-up reactivates the account automatically.
 - With **auto-recharge on**, the account isn't suspended: the shortfall triggers a charge to your card for your configured amount. If that charge fails, new calls wait until the balance is back above \$1.00 — see [Credits and payment](/account/credits-and-payment#auto-recharge).
@@ -112,7 +112,7 @@ Available   $55.00
     ```text
     Telephony        5 min (started)  ×  $0.014/min   =  $0.07
     STT              4.33 min         ×  model rate
-    LLM              ~2,800 tokens    ×  model rate
+    LLM              ~2,800 tokens    ×  model rate      (separate charge on the call)
     TTS              ~1,900 chars     ×  model rate
     Infrastructure   4.33 min         ×  platform rate   (until Nov 14, 2026)
                      5 min (started)  ×  platform rate   (from Nov 15, 2026: ~$0.03 more at $0.05/min)
