@@ -29,7 +29,17 @@ A contact whose call ends `no_answer`, `busy`, `failed` or `canceled` is retried
 
 ### Skipping
 
-A contact is **skipped** — never called — when their number is on the [Do Not Call list](/calls/do-not-call), when they opted out, or when you skip them manually ([`POST …/contacts/{contactId}/skip`](/api-reference/campaigns/skip-campaign-contact)). Skipped contacts don't hold a campaign open.
+A contact is **skipped** — never called — when their number is on the [Do Not Call list](/calls/do-not-call), when they opted out, or when you skip them manually ([`POST …/contacts/{contactId}/skip`](/api-reference/campaigns/skip-campaign-contact)). A contact is also skipped when its number can't be dialled from your account, or was already called too often that day. Skipped contacts don't hold a campaign open.
+
+The contact list shows the reason; the API returns it as `skipReason`:
+
+| `skipReason` | Meaning |
+|---|---|
+| `dnc_list` | On your Do Not Call list |
+| `manual` | Skipped by a person in the dashboard. The API takes any reason text and returns it as sent |
+| `daily_number_limit` | This number already received the most calls allowed in a day |
+| `destination_country_not_allowed`, `first_payment_required` | The country isn't open for your account, see [Limits](/reference/limits) |
+| `premium_destination`, `costly_destination`, `destination_rate_unknown` | Premium-rate, high-cost or unpriced destination |
 
 ## Lifecycle
 
@@ -83,7 +93,7 @@ Each contact's status is derived from their latest call, so it's always consiste
 <ParamField path="completed" type="final">Answered and finished.</ParamField>
 <ParamField path="no_answer" type="retry or final">Didn't answer or was busy; retried until attempts run out.</ParamField>
 <ParamField path="failed" type="retry or final">The call errored; retried until attempts run out.</ParamField>
-<ParamField path="skipped" type="final">Never called — DNC, opt-out or manual skip.</ParamField>
+<ParamField path="skipped" type="final">Not called (any more), see [Skipping](#skipping).</ParamField>
 
 When a campaign ends with contacts never dialled (cancelled early, end time reached), they're counted as **not called** in the overview.
 
