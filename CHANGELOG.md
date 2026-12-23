@@ -2,6 +2,11 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-23
+
+### Changed
+- Limits, outbound destinations: until the account's first payment, a call only goes to the country of the number it's made from (`destination_country_not_allowed`, `meta.reason` = `first_payment_required`).
+
 ## 2026-12-20
 
 ### Added
