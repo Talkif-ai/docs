@@ -34,10 +34,12 @@ This is where a model change shows up: switch the LLM on Tuesday and its share o
 
 A charge's type says what kind of event it was:
 
-<ParamField path="call_usage" type="charge type">One call: telephony, STT, LLM, TTS and infrastructure line items.</ParamField>
+<ParamField path="call_usage" type="charge type">One call: telephony, STT, TTS and infrastructure line items.</ParamField>
+<ParamField path="llm_usage" type="charge type">The language model of one call's conversation, as its own charge right after the call: every token the model read and wrote, including the turns that only called a function. On older calls the LLM is a line of `call_usage` instead.</ParamField>
 <ParamField path="ai_decisions" type="charge type">The AI Decisions made during one call — see [below](#ai-decisions).</ParamField>
 <ParamField path="call_analysis" type="charge type">Post-call insights for one call — separate, so you can see what analysis costs.</ParamField>
 <ParamField path="voicemail_classification" type="charge type">Answering-machine detection and message composition on an outbound call.</ParamField>
+<ParamField path="post_transfer_transcription" type="charge type">Speech-to-text of a transferred call after the agent left it, when the flow has [transcribe after transfer](/build/transfer-calls-to-people) on.</ParamField>
 <ParamField path="phone_purchase" type="charge type">Buying a number — its first 30 days of rental.</ParamField>
 <ParamField path="phone_rental" type="charge type">A number's rental renewal, every 30 days.</ParamField>
 <ParamField path="recording_storage" type="charge type">Storage for a recording, billed when it's deleted or expires, for the time it existed.</ParamField>
@@ -63,9 +65,9 @@ Every balance movement, in order, with balance before and after. Types: `purchas
 | Infrastructure | seconds | per minute: prorated for calls that start until November 14, 2026; per started minute from November 15, 2026 (UTC) |
 | AI Decisions | tokens | per thousand tokens, by the model that made the decisions |
 
-The same view also lists the call's other charges: post-call analysis, voicemail detection and recording storage.
+The LLM and AI Decisions lines come from their own charges, and the same view lists the call's other charges too: post-call analysis, voicemail detection and recording storage.
 
-A call's **cost** — on the call and as `cost` in the API — is everything billed for that call: the conversation, its AI Decisions, post-call analysis, voicemail detection, transfer legs and recording storage, net of refunds. Some of these are billed after the call ends — recording storage only when the recording is deleted or expires — so a call's cost can still grow later. The breakdown's `totalCostUsd` covers the conversation's own services only.
+A call's **cost** — on the call and as `cost` in the API — is everything billed for that call: the conversation, its AI Decisions, post-call analysis, voicemail detection, transfer legs and recording storage, net of refunds. Some of these are billed after the call ends — recording storage only when the recording is deleted or expires — so a call's cost can still grow later. The call's `costBreakdown.totalCostUsd` is the sum of its lines, so it grows the same way.
 
 Every line carries the **rate that applied at the time**, so old charges don't change when prices do. A call is billed for the models it actually ran with — the published version that took the call, or the draft you tested — even if you've changed the flow since. If a model in that version has been retired, the call runs on its replacement and is billed for the replacement.
 
