@@ -1,0 +1,16 @@
+---
+title: "Invite teammates who aren't on Talkif yet"
+---
+
+{/* versions: api=0.1.453 app=0.1.158 voice=0.0.157 */}
+
+- **Account**: you can invite any email address to an organization, also of someone new to Talkif. They sign up from the invitation email, verify that address, and find the invitation waiting. An invitation expires after 7 days, can be resent or cancelled, and only the Owner can invite someone as Admin. See [Members and roles](/account/members-and-roles).
+- **Calls**: until an account's first payment, a number can only call its own country: a US number can call the US, but not Canada. Other calls are refused with `destination_country_not_allowed` and `meta.reason` set to `first_payment_required`. Any payment opens the other countries on your list. See [Limits](/reference/limits).
+- **Calls**: the counts above the call list now add up to the total, with transferred and live calls shown on their own. The calls summary in the API returns the same two counts, `transferred` and `live`.
+- **Calls**: campaign progress updates as each call rings and is answered. It could lag by up to two minutes.
+- **Builder**: a new **Wait** node pauses an agent for 1 to 30 seconds before or after it speaks. See [Pauses: Wait](/build/transfer-and-end-calls#pauses-wait).
+- **Builder**: a flow with a pre- or post-action that calls can't run, anything other than Say and Wait, is now refused before publishing, with what to use instead. Such a flow used to publish and then fail on every call.
+- **Builder**: a function's URL is checked when you save it. It must be `http` or `https`, and `{placeholders}` may only appear in the path. See [Call your backend](/build/call-your-backend).
+- **Builder**: an agent no longer reads a tool call aloud when the model writes one into its reply as text. When a reply has nothing to say, the agent follows its silence handling instead of leaving the line quiet.
+- **API**: starting a web call on a flow with no published version now answers `400` `flow_not_published`.
+- **Dashboard**: lists keep their page, filters and search when you open an item and come back, and you can share the link to a filtered list.

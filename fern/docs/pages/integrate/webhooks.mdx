@@ -3,7 +3,7 @@ title: Webhooks
 description: Every request Talkif makes to your servers — flow functions called mid-conversation — can be signed. How to verify the Talkif-Signature header, handle rotation and empty bodies, and what delivery limits apply.
 ---
 
-When an agent calls one of your [flow functions](/build/call-your-backend), Talkif makes an HTTPS request to the URL you configured. Anything that takes action on such a request — creates a booking, updates a record — needs to know the request really came from Talkif and wasn't altered in transit. Talkif signs each one; the signature travels in the **`Talkif-Signature`** header, and verifying it takes a dozen lines in any language.
+When an agent calls one of your [flow functions](/build/call-your-backend), Talkif makes an HTTPS request to the URL you configured. Anything that takes action on such a request — creates a booking, updates a record — needs to know the request really came from Talkif and its body wasn't altered. Talkif signs each one; the signature travels in the **`Talkif-Signature`** header, and verifying it takes a dozen lines in any language.
 
 Signing is **per account and opt-in**: requests are signed once you've created a signing secret. Until then they're sent unsigned — fine for a prototype, not for anything that acts.
 
@@ -56,6 +56,14 @@ v1             = lowercase_hex( HMAC_SHA256(secret, signed_payload) )
 - **`{t}`** is the timestamp from the header.
 - **`{body}`** is the **exact raw bytes of the request body** as received — do not parse and re-serialize it (key order and whitespace must match byte-for-byte).
 - **`secret`** is your full `whsec_…` value, used verbatim as the UTF-8 HMAC key.
+
+### What the signature does not cover
+
+Only the timestamp and the body are signed. The method, the URL with its path and query values, and the other headers are not. A valid signature therefore says nothing about a value that arrived in the path or the query.
+
+<Warning>
+  For a function that changes something, use `POST`, `PUT`, `PATCH` or `DELETE` and declare its arguments as **body** parameters, so the signature covers them. A request without a body, such as a `GET`, has no signed arguments at all: keep those to lookups, and use `https` so the URL can't be read or changed on the way.
+</Warning>
 
 ## Verifying a request
 

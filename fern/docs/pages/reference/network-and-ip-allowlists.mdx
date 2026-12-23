@@ -36,7 +36,7 @@ HTTPS requests from Talkif to your endpoints — flow functions called during a 
 
 The current addresses are provided by support on request and confirmed in writing, so that a change is communicated rather than discovered. Two things to design in regardless of source IP:
 
-- **Verify the `Talkif-Signature` header** on every request — [Webhooks](/integrate/webhooks). An allowlist proves where a request came from; the signature proves who sent it and that it's intact.
+- **Verify the `Talkif-Signature` header** on every request — [Webhooks](/integrate/webhooks). An allowlist proves where a request came from; the signature proves who sent it and that the body is intact ([what it covers](/integrate/webhooks#what-the-signature-does-not-cover)).
 - **Allow both regions.** A call served from the US region calls your endpoint from the US egress address even if your account "lives" in the EU.
 
 Requests are made only to **public** addresses: private ranges (`10/8`, `172.16/12`, `192.168/16`), loopback, link-local and cloud-metadata addresses are refused, and hostnames resolving to any such address are refused too. Redirects are not followed.

@@ -84,14 +84,14 @@ Optionally set a **transition** on the function: after it's called, the conversa
 ## What your endpoint receives
 
 - Method, URL and body exactly as declared, with the model's arguments merged with static and context values and split back into path / query / body.
-- Your `webhookHeaders`, plus a **`Talkif-Signature`** header once you've created a signing secret — verify it before acting on anything. The signing scheme (`t=…,v1=…`, HMAC-SHA256 over `"{t}.{rawBody}"`, secret rotation) is in [Webhooks](/integrate/webhooks).
+- Your `webhookHeaders`, plus a **`Talkif-Signature`** header once you've created a signing secret — verify it before acting on anything. The signing scheme (`t=…,v1=…`, HMAC-SHA256 over `"{t}.{rawBody}"`, secret rotation) is in [Webhooks](/integrate/webhooks). It covers the body only, so put the arguments of anything that acts in the body, not in the path or query.
 - Requests come from Talkif's egress; the endpoint must be reachable on the public internet over `http` or `https`.
 
 Constraints on the request Talkif will make — these exist to protect your systems and ours:
 
 | Limit | Value |
 |---|---|
-| Timeout | your `timeoutMs`, clamped to 100 ms – 35 s |
+| Timeout | your `timeoutMs`, 100 ms – 30 s (default 5 s) |
 | Request body | ≤ 1 MB |
 | Response body read | ≤ 1 MB |
 | Redirects | **not followed** — respond directly |
