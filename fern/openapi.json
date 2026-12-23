@@ -1868,7 +1868,7 @@
             }
           },
           "400": {
-            "description": "`validation_failed`, `bad_request`",
+            "description": "`validation_failed`, `bad_request`, `flow_not_published`: the flow has no published version",
             "content": {
               "application/json": {
                 "schema": {
@@ -14658,7 +14658,7 @@
       },
       "ActionDefinition": {
         "type": "object",
-        "description": "Action definition for pre/post agent actions\n\nActions execute before or after an agent speaks. Unlike functions\n(which are LLM-invoked tools), actions are deterministic steps\ntriggered automatically by the flow engine.\n\nAction types:\n- `\"tts_say\"`: Speak specific text (config: `{ text: \"...\" }`)\n- `\"play_audio\"`: Play an audio file (config: `{ url: \"...\" }`)\n- `\"wait\"`: Pause for duration (config: `{ durationMs: 1000 }`)\n- `\"webhook\"`: Fire a webhook (config: `{ url: \"...\", method: \"POST\" }`)",
+        "description": "Action definition for pre/post agent actions\n\nActions execute before or after an agent speaks. Unlike functions\n(which are LLM-invoked tools), actions are deterministic steps\ntriggered automatically by the flow engine.\n\nAction types:\n- `\"tts_say\"`: Speak specific text (config: `{ text: \"...\" }`)\n- `\"wait\"`: Pause for duration (config: `{ durationMs: 1000 }`, at most 30000)\n\nAny other type is refused. To call an HTTP endpoint, give the agent an\n`http_request` function; to hand the call to a person, use a transfer node.",
         "required": [
           "type"
         ],
@@ -20656,7 +20656,7 @@
       },
       "ErrorCode": {
         "type": "string",
-        "description": "Machine-readable error code for programmatic error handling\n\nAll codes use `snake_case` format. Use the `code` field in error responses\nto handle specific error conditions in your application.\n\nError categories by HTTP status:\n\n- **Authentication** (401): `invalid_credentials`, `token_expired`, `token_invalid`, `token_missing`\n- **Authorization** (403): `account_suspended`, `account_access_denied`, `forbidden`\n- **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`\n- **Payment** (402): `insufficient_balance`, `payment_required`, `payment_failed`\n- **Conflicts** (409): `email_already_exists`, `phone_already_exists`, `conflict`\n- **Not Found** (404): `not_found`, `resource_not_found`, `schedule_not_found`\n- **Business Rules** (422): `concurrent_call_limit_exceeded`, `flow_not_published`, `invalid_state_transition`\n- **Rate Limiting** (429): `rate_limit_exceeded`, `queue_full`\n- **Server** (5xx): `internal_error`, `service_unavailable`, `service_error`",
+        "description": "Machine-readable error code for programmatic error handling\n\nAll codes use `snake_case` format. Use the `code` field in error responses\nto handle specific error conditions in your application.\n\nError categories by HTTP status:\n\n- **Authentication** (401): `invalid_credentials`, `token_expired`, `token_invalid`, `token_missing`\n- **Authorization** (403): `account_suspended`, `account_access_denied`, `forbidden`\n- **Validation** (400): `validation_failed`, `bad_request`, `invalid_json`, `flow_not_published`\n- **Payment** (402): `insufficient_balance`, `payment_required`, `payment_failed`\n- **Conflicts** (409): `email_already_exists`, `phone_already_exists`, `conflict`\n- **Not Found** (404): `not_found`, `resource_not_found`, `schedule_not_found`\n- **Business Rules** (422): `concurrent_call_limit_exceeded`, `invalid_state_transition`\n- **Rate Limiting** (429): `rate_limit_exceeded`, `queue_full`\n- **Server** (5xx): `internal_error`, `service_unavailable`, `service_error`",
         "enum": [
           "invalid_credentials",
           "email_already_exists",
@@ -25438,7 +25438,7 @@
           },
           "url": {
             "type": "string",
-            "description": "URL. May contain `{paramName}` placeholders matching keys in `pathParams.properties`.",
+            "description": "Absolute `http://` or `https://` URL, at most 2048 characters. May\ncontain `{paramName}` placeholders matching keys in\n`pathParams.properties`, in the path only (never in the host).",
             "example": "https://api.example.com/orders/{orderId}"
           }
         }
