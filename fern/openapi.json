@@ -27821,7 +27821,7 @@
       },
       "UpdateContactRequest": {
         "type": "object",
-        "description": "Update contact request (all fields optional, only provided fields are updated)",
+        "description": "Update contact request (all fields optional, only provided fields are updated).\nAn empty string clears `email`, `company`, `occupation`, `notes` and\n`timezone`; an empty list clears a list field.",
         "properties": {
           "address": {
             "oneOf": [
@@ -27830,7 +27830,7 @@
               },
               {
                 "$ref": "#/components/schemas/ContactAddress",
-                "description": "Structured mailing address"
+                "description": "Structured mailing address. Replaces the stored one as a whole"
               }
             ]
           },
@@ -27839,7 +27839,7 @@
               "string",
               "null"
             ],
-            "description": "Company or organization name",
+            "description": "Company or organization name. An empty string clears it",
             "example": "Acme Corp"
           },
           "email": {
@@ -27847,7 +27847,7 @@
               "string",
               "null"
             ],
-            "description": "Email address",
+            "description": "Email address. An empty string clears it",
             "example": "jane@example.com"
           },
           "interests": {
@@ -27885,14 +27885,14 @@
               "string",
               "null"
             ],
-            "description": "Free-text notes (max 5000 characters)"
+            "description": "Free-text notes (max 5000 characters). Replaces the stored notes; an empty string clears them"
           },
           "occupation": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Job title or occupation",
+            "description": "Job title or occupation. An empty string clears it",
             "example": "Product Manager"
           },
           "primaryPhone": {
@@ -27935,7 +27935,7 @@
               "string",
               "null"
             ],
-            "description": "IANA timezone identifier",
+            "description": "IANA timezone identifier. An empty string clears it",
             "example": "America/New_York"
           }
         }
