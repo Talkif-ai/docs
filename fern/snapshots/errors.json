@@ -750,7 +750,7 @@
       "title": "Destination Country Not Allowed",
       "category": "calls",
       "categoryTitle": "Calls",
-      "description": "Outbound calls to this country are not turned on for your account. An owner or admin can add the country to the account's destination countries in Settings → Compliance."
+      "description": "Outbound calls to this country are not turned on for your account. An owner or admin can add the country to the account's destination countries in Settings → Compliance. Until the account's first payment, a number can only call its own country (meta.reason is first_payment_required)."
     },
     {
       "code": "spend_cap_reached",
