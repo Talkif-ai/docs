@@ -6,6 +6,10 @@ Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
 ### Changed
 - Limits, outbound destinations: until the account's first payment, a call only goes to the country of the number it's made from (`destination_country_not_allowed`, `meta.reason` = `first_payment_required`).
+- Webhooks: a new section says what the signature does not cover. Only the timestamp and body are signed, not the method, URL, path or query values, so functions that change something should take their arguments in the body. The allowlist page said the signature proves the whole request is intact.
+- Call your backend: the function timeout is 100 ms to 30 s. One table said 35 s.
+- API reference synced from backend 0.1.451: the action types that calls can't run (`play_audio`, `webhook`) are gone from the description, and `flow_not_published` is a `400`.
+- Product changelog page 2026-12-23 published.
 
 ## 2026-12-20
 
