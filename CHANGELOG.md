@@ -5,6 +5,9 @@ Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 ## 2026-12-23
 
 ### Added
+- API reference: `skipReason` and `lastAttemptAt` on campaign contacts, `publishedByName` and `changeCount` on flow versions, `flowVersion` on a number's connected flow.
+- Campaigns: the reasons a contact is skipped, as returned in `skipReason`.
+- Test and publish: what each action in Version History does. It compares a version with the current one, not any two.
 - Contacts: a section on changing a contact: one note text that is replaced, which values are kept, replaced or cleared.
 
 ### Fixed

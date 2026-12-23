@@ -69,7 +69,10 @@ Details of versions and pinning: [Flows and versions](/concepts/flows-and-versio
 
 ## Comparing and rolling back
 
-**Version History** lists every published version with its notes, who published it and when. Pick two to see a **diff** — what changed in prompts, transitions, functions and providers, ignoring layout.
+**Version History** lists every published version with its notes, who published it, when, and what it changed from the version before. For each version:
+
+- **View** opens it read-only. From there, **Use as Draft** replaces your current draft with it, without publishing.
+- **Compare** shows a **diff** against the current version: prompts, transitions, functions and providers, ignoring layout.
 
 **Restore** on any version republishes its content as a *new* version — history never rewinds, it grows. If `1.0.9` is bad, restoring `1.0.8` gives you `1.0.10` with `1.0.8`'s content, and every number on *latest* is on it at once. From the API: [`POST /flows/{flowId}/rollback/{version}`](/api-reference/flows/rollback-flow).
 

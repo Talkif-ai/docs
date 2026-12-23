@@ -17528,6 +17528,14 @@
             "description": "Unique identifier for this campaign contact entry",
             "example": "550e8400-e29b-41d4-a716-446655440000"
           },
+          "lastAttemptAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the latest call to this contact was created"
+          },
           "maxAttempts": {
             "type": "integer",
             "format": "int32",
@@ -17544,6 +17552,14 @@
             "format": "int32",
             "description": "Queue priority (lower value = higher priority)",
             "example": 50
+          },
+          "skipReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the contact was skipped (if status is `skipped`): `dnc_list`,\n`daily_number_limit`, `premium_destination`, `first_payment_required`,\n`destination_country_not_allowed`, `costly_destination`,\n`destination_rate_unknown`, or the reason sent with the skip request",
+            "example": "dnc_list"
           },
           "skippedAt": {
             "type": [
@@ -18920,6 +18936,14 @@
               "null"
             ],
             "description": "Optional description of the flow"
+          },
+          "flowVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Version the number is pinned to; absent when it follows the latest one",
+            "example": "1.0.1"
           },
           "id": {
             "type": "string",
@@ -22042,6 +22066,15 @@
           "publishedAt"
         ],
         "properties": {
+          "changeCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Number of changes from the previous version; absent for the first one.\nThe changes themselves are on the version's detail",
+            "example": 3
+          },
           "notes": {
             "type": [
               "string",
@@ -22054,6 +22087,14 @@
             "format": "date-time",
             "description": "Timestamp when this version was published",
             "example": "2026-01-15T10:30:00Z"
+          },
+          "publishedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Display name of the user who published this version",
+            "example": "Jane Smith"
           },
           "version": {
             "type": "string",
