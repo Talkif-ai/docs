@@ -5,7 +5,8 @@ Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 ## 2026-12-24
 
 ### Added
-- API reference: `GET /billing/charge-types`, synced from backend 0.1.463, with its changelog page.
+- API reference: `GET /billing/charge-types`, synced from the API, with its changelog page.
+- API reference: 400 `validation_failed` for an unusable web call offer.
 
 ## 2026-12-23
 
