@@ -85,6 +85,73 @@
         ]
       }
     },
+    "/api/v1/billing/charge-types": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "List charge types",
+        "description": "Every charge type the charge history can be filtered by, with its name.\nNew types can be added at any time.",
+        "operationId": "list_charge_types",
+        "responses": {
+          "200": {
+            "description": "Charge types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargeTypeListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required — token is missing, expired, or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`forbidden`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded — retry after the delay in the response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error — contact support with the requestId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/billing/charges": {
       "get": {
         "tags": [
@@ -18786,6 +18853,41 @@
           "llm_usage"
         ],
         "example": "call_usage"
+      },
+      "ChargeTypeListResponse": {
+        "type": "object",
+        "description": "Every charge type the charge history can be filtered by.",
+        "required": [
+          "chargeTypes"
+        ],
+        "properties": {
+          "chargeTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChargeTypeOption"
+            },
+            "description": "Charge types, in display order"
+          }
+        }
+      },
+      "ChargeTypeOption": {
+        "type": "object",
+        "description": "A charge type the charge history can be filtered by.",
+        "required": [
+          "chargeType",
+          "chargeTypeDisplay"
+        ],
+        "properties": {
+          "chargeType": {
+            "$ref": "#/components/schemas/ChargeTypeDb",
+            "description": "Value for the `chargeType` filter of the charge list"
+          },
+          "chargeTypeDisplay": {
+            "type": "string",
+            "description": "Human-readable name, the same as a charge's `chargeTypeDisplay`",
+            "example": "Call Usage"
+          }
+        }
       },
       "CheckDncRequest": {
         "type": "object",

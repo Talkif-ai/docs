@@ -2,6 +2,11 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-24
+
+### Added
+- API reference: `GET /billing/charge-types`, synced from backend 0.1.463, with its changelog page.
+
 ## 2026-12-23
 
 ### Added
