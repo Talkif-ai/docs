@@ -2424,6 +2424,16 @@
               }
             }
           },
+          "400": {
+            "description": "`validation_failed` — `sdp` is not a usable WebRTC offer; the call still takes a correct one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Authentication required — token is missing, expired, or invalid",
             "content": {
@@ -11454,6 +11464,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PublicOfferResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`validation_failed` — `sdp` is not a usable WebRTC offer; the call still takes a correct one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -28769,7 +28789,7 @@
           },
           "sdp": {
             "type": "string",
-            "description": "WebRTC SDP offer string",
+            "description": "WebRTC SDP offer string: at most 16 KB, with an audio section and a\nDTLS fingerprint, as every browser makes it. Any other text is refused\nwith 400 and the call still takes a correct offer.",
             "example": "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\n..."
           },
           "useSmartTurn": {

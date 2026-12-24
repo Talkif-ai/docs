@@ -1,7 +1,9 @@
 ---
-title: "List the charge types"
+title: "Charge types and web call offers"
 ---
 
-{/* versions: api=0.1.463 app=0.1.162 voice=0.0.157 */}
+{/* versions: api=0.1.464 app=0.1.163 voice=0.0.157 */}
 
 - **API**: [`GET /billing/charge-types`](/api-reference/billing/list-charge-types) returns every charge type with its name: the values the `chargeType` filter of [`GET /billing/charges`](/api-reference/billing/list-charges) takes. New types can be added, so read the list instead of keeping your own.
+- **API**: a web call's offer that is not a usable WebRTC offer (over 16 KB, or without an audio section or DTLS fingerprint) now returns 400 `validation_failed` with the reason on `sdp`. The call stays open and still takes a correct offer; before, it ended.
+- **Dashboard**: the type filter in **Billing > History** lists every charge type, including language model usage.
