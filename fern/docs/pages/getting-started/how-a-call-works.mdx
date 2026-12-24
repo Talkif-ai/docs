@@ -119,7 +119,7 @@ When either side hangs up, the record reaches a terminal `status` and is finaliz
   | `agent_error` | The agent hit an error during the call. |
   | `agent_crashed` | The agent stopped in the middle of the call. |
   | `media_timeout` | No audio arrived from the caller for 60 seconds on an answered call, so the agent ended it. |
-  | `max_duration` | The call reached the longest a call may run, and the agent ended it. |
+  | `max_duration` | The call reached its [maximum length](/build/transfer-and-end-calls#safety-net-2-maximum-call-length), and the agent ended it. |
   | `telephony_error` | The carrier or phone network failed the call. |
   | `balance_depleted` | The balance ran out: an inbound call refused at the balance gate, or a running call ended past the [debt allowance](/concepts/credits-and-pricing#admission-overdraft-and-suspension). |
   | `reconciled` | The call was stuck without a clean end, and Talkif closed it. |
@@ -152,7 +152,7 @@ Put together, here is how to read the three failure-shaped fields when something
     | `provider_error`, `network_error`, `routing_error` | Carrier-side; retry, and if it persists on one number check its configuration |
   </Accordion>
   <Accordion title="status: completed but the conversation went wrong — look at endReason and the transcript">
-    A `completed` call can still be a bad one. `endReason: agent_timeout` means the agent went silent past the flow's silence limit; `agent_error` means a provider failed mid-call. The transcript shows the last turn before it happened, and the cost breakdown shows which provider was in use.
+    A `completed` call can still be a bad one. `endReason: agent_error` means a provider failed mid-call, and `agent_crashed` that the agent stopped. A caller who went silent until the agent hung up is not an error: that call ends as `agent_completed`. The transcript shows the last turn before it happened, and the cost breakdown shows which provider was in use.
   </Accordion>
   <Accordion title="status: noanswer or busy on an outbound campaign">
     Nobody picked up. No conversation ran, so there's no transcript and no per-second cost. Campaigns retry these according to their retry policy; see [Campaigns](/calls/campaigns).

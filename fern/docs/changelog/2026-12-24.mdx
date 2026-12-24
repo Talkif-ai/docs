@@ -2,9 +2,11 @@
 title: "Who ended a call, charge types and web call offers"
 ---
 
-{/* versions: api=0.1.467 app=0.1.164 voice=0.0.157 */}
+{/* versions: api=0.1.468 app=0.1.165 voice=0.0.157 */}
 
 - **Calls**: when the person on the phone hangs up, the call's `endReason` is now `caller_hangup`. Until today most of these phone calls were recorded as `agent_completed`, as if the agent had ended them. If an alert or an integration filters by end reason, expect more `caller_hangup` and fewer `agent_completed`. Earlier calls keep what was recorded, and billing is unchanged.
+- **Calls**: when the agent ends a call because the caller stays silent, or because the call reached the [maximum length](/build/transfer-and-end-calls#safety-net-2-maximum-call-length) you set, the caller now hears the whole goodbye. It was often cut off. These calls last, and are billed, until the goodbye has been said.
+- **Calls**: a call that reached its maximum length now ends with `endReason` `max_duration`; most were recorded as `agent_completed`. A call the agent ends because of silence stays `agent_completed`.
 - **Calls**: a call the agent took back because the colleague dropped right after a transfer no longer ends as `transferred`.
 - **API**: [`GET /billing/charge-types`](/api-reference/billing/list-charge-types) returns every charge type with its name: the values the `chargeType` filter of [`GET /billing/charges`](/api-reference/billing/list-charges) takes. New types can be added, so read the list instead of keeping your own.
 - **API**: a web call's offer that is not a usable WebRTC offer (over 16 KB, or without an audio section or DTLS fingerprint) now returns 400 `validation_failed` with the reason on `sdp`. The call stays open and still takes a correct offer; before, it ended.
