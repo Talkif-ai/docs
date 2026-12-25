@@ -2,6 +2,11 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-25
+
+### Added
+- Product changelog page 2026-12-25: tool error bodies, provider refusals during a call, transfer announcements, interruptions.
+
 ## 2026-12-24
 
 ### Added
