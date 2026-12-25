@@ -1,0 +1,10 @@
+---
+title: "Tool errors, interruptions and transfers"
+---
+
+{/* versions: api=0.1.469 app=0.1.166 voice=0.0.166 */}
+
+- **Calls**: when your endpoint answers a function call with a 4xx or 5xx, the agent now reads the response body too, so it can offer the alternatives you return. Until now it only got the status code. A body that isn't JSON is cut to 500 characters. See [Failure handling](/build/call-your-backend#failure-handling).
+- **Calls**: when a language model provider permanently refuses requests during a call, for example because of a rejected key or an account out of credits, the call now ends with `endReason` `agent_error`. The caller used to hear silence until the silence handling ended the call. After a brief rate limit or outage the call goes on, as before.
+- **Calls**: a caller who keeps talking while a transfer starts now hears the transfer announcement once they stop. It could be skipped.
+- **Calls**: when a caller interrupts with a question, the agent answers it and then waits. It could repeat the interrupted reply from the start afterwards. If the caller asks it to go on, it continues close to where it stopped.
