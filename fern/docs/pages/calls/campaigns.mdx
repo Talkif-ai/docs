@@ -83,6 +83,12 @@ A running campaign pauses itself, with a notification, when it can't safely cont
 
 Fix the cause and resume; contacts pick up where they were.
 
+### Held by an account limit
+
+A campaign can also stop dialing while it stays `running`: the account reached its [outbound spend cap](/account/credits-and-payment#outbound-spend-caps) or its [outbound calls per day](/reference/limits#calls). You don't need to do anything. The campaign shows why it's held and when it dials again, and continues on its own inside its calling windows. It continues sooner if the limit goes up, for example after a payment.
+
+In the API, `holdReason` is `daily_spend_cap`, `monthly_spend_cap` or `daily_call_limit`, and `heldUntil` is when the hold ends. The first time a limit is reached in its period, the account's Owner and Admins get a notification.
+
 ## Per-contact status
 
 Each contact's status is derived from their latest call, so it's always consistent with call history:
