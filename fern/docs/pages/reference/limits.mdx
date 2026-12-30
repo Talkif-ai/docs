@@ -13,7 +13,7 @@ Defaults apply to every account unless raised. The ones that matter operationall
 | Concurrent calls per account (inbound + outbound + browser) | by [limit level](#limits-grow-with-what-you-pay): **3** before the first payment, **10** after | outbound calls queue (HTTP `202`); inbound calls beyond capacity are refused |
 | Queue depth | **100** | new outbound calls refused with `queue_full` |
 | Call placements per minute | by limit level: **20** before the first payment, **60** after | refused with `rate_limit_exceeded` |
-| Outbound calls per day (UTC) | by limit level: **300** before the first payment, **10,000** after | direct calls refused with `daily_call_limit_exceeded`; queued scheduled and campaign calls wait until just after 00:00 UTC |
+| Outbound calls per day (UTC) | by limit level: **300** before the first payment, **10,000** after | direct calls refused with `daily_call_limit_exceeded`; scheduled calls wait until just after 00:00 UTC, and [campaigns are held](/calls/campaigns#held-by-an-account-limit) until then |
 | Outbound spend per UTC day and month | by limit level; the Owner can set lower caps | refused with `spend_cap_reached` — see [Outbound spend caps](/account/credits-and-payment#outbound-spend-caps) |
 | Minimum balance to start a call | **\$1.00**; an outbound call also needs its first minutes covered after the calls still running | refused with `insufficient_balance`; inbound answered busy |
 | Running calls past the debt allowance | by limit level, shown under **Billing → Overview → Your limits** | every running call of the account is ended (`balance_depleted`) |

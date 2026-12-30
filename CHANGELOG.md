@@ -2,6 +2,14 @@
 
 Notable changes to docs.talkif.ai and the API/SDK definition in this repository.
 
+## 2026-12-30
+
+### Added
+- Campaigns: what a held campaign is (`holdReason`, `heldUntil`), now also at the daily outbound call limit.
+
+### Changed
+- Limits, outbound calls per day: campaigns are held at the limit and dial again in their next calling window.
+
 ## 2026-12-25
 
 ### Added
