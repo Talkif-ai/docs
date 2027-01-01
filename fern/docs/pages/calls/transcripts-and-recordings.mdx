@@ -17,6 +17,8 @@ Full-call audio, playable in the call view and downloadable. The recording cover
 
 [`GET /calls/{callId}/recording`](/api-reference/calls/get-call-recording) returns a **short-lived signed URL** — fetch it when you need it rather than storing it. [`DELETE /calls/{callId}/recording`](/api-reference/calls/delete-call-recording) removes the audio permanently; the transcript and everything else stay.
 
+Talkif records who reads a finished call's transcript, details or recording through the API. If that record can't be saved, the request returns `503` and no content. Nothing is lost: try again after a moment.
+
 <AccordionGroup>
   <Accordion title="Retention and storage cost">
     Recordings are kept for the retention period set on your account (**Settings → Compliance**); when it expires the audio is deleted and the call record remains. Storage is billed per GB-month for the time a recording exists, with a one-day minimum — see [Credits and pricing](/concepts/credits-and-pricing#recording-storage). If your balance can't cover storage, recordings enter a 30-day grace period before deletion; topping up clears it.
